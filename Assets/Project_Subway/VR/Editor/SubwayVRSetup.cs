@@ -328,7 +328,8 @@ public static class SubwayVRSetup
             var col = t.GetComponent<Collider>();
             if (!col) continue;
             bool train = t.name.StartsWith("Train_Floor");
-            bool station = t.name == "Granite tiles" || t.name.StartsWith("Step ") || t.name == "Upper landing" || t.name == "Apron";
+            // 계단 디딤판은 경사면(StairRamp)이 대신 받으므로 텔레포트 대상에서 뺌
+            bool station = t.name == "Granite tiles" || t.name == "Upper landing" || t.name == "Apron";
             if (!train && !station) continue;
             var area = t.gameObject.AddComponent<TeleportationArea>();
             area.colliders.Clear();
@@ -343,8 +344,37 @@ public static class SubwayVRSetup
             g.transform.position = new Vector3(14.9f, -.05f, z);
             g.GetComponent<BoxCollider>().size = new Vector3(.24f, .11f, 1.4f);
         }
+        platform.Add(BuildStairRamp(root));
         Log("Teleport areas: platform/stair " + platform.Count);
         return platform;
+    }
+
+    // ---------- 계단: 디딤판 모서리를 잇는 보이지 않는 경사면 ----------
+    static Behaviour BuildStairRamp(Transform root)
+    {
+        // HanseongStructure.Stairs 와 같은 치수: 계단 그룹 원점 (20.8, F, 2.543), 로컬 +Z = 월드 +X
+        const float rise = .162f, run = .314f, start = .365f, F = .0058f, wallX = 20.8f, centerZ = 2.543f;
+        const int count = 18;
+        float x0 = wallX + start - run, y0 = F;                       // 경사선이 바닥과 만나는 점
+        float x1 = wallX + start + (count - 1) * run, y1 = F + rise * count; // 마지막 디딤판 모서리
+        var a = new Vector3(x0, y0, centerZ);
+        var b = new Vector3(x1, y1, centerZ);
+        float angle = Mathf.Atan2(y1 - y0, x1 - x0) * Mathf.Rad2Deg;
+        var rot = Quaternion.Euler(0, 0, angle);
+        const float thick = .1f;
+        var g = new GameObject("StairRamp", typeof(BoxCollider));
+        g.transform.SetParent(root);
+        g.transform.SetPositionAndRotation((a + b) / 2 - rot * Vector3.up * (thick / 2), rot);
+        g.GetComponent<BoxCollider>().size = new Vector3(Vector3.Distance(a, b) + .02f, thick, 3.2f);
+        var feel = g.AddComponent<StairWalkFeel>();
+        feel.stepRun = run;
+        feel.area = new Bounds(new Vector3((x0 + x1) / 2 + .2f, (y0 + y1) / 2, centerZ), new Vector3(x1 - x0 + .6f, y1 - y0 + 2.5f, 3.4f));
+        var area = g.AddComponent<TeleportationArea>();
+        area.colliders.Clear();
+        area.colliders.Add(g.GetComponent<BoxCollider>());
+        area.enabled = false;
+        Log($"Stair ramp {angle:F1} deg");
+        return area;
     }
 
     // ---------- 승강장 쪽 막힘(스크린도어 고정부) ----------
