@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 namespace SubwayVR.Scenarios
 {
@@ -177,6 +175,7 @@ namespace SubwayVR.Scenarios
         {
             if (state == State.Loading) return;
             HandleDebugKeys();
+            HandlePadButtons();
             if (state != State.Running) { ApplyAtmosphere(Elapsed); return; }
 
             Elapsed += Time.deltaTime;
@@ -345,6 +344,7 @@ namespace SubwayVR.Scenarios
         {
             if (state != State.Running) return;
             state = State.Success;
+            resultTime = Time.time;
             audioFx.StopAlarm();
             audioFx.Ding();
             Debug.Log($"[SubwayVR] 시나리오 성공 {Elapsed:F1}s, 노출 {Exposure:F0}");
@@ -355,6 +355,7 @@ namespace SubwayVR.Scenarios
             if (state != State.Running) return;
             failReason = reason;
             state = State.Failed;
+            resultTime = Time.time;
             audioFx.StopAlarm();
             Debug.Log("[SubwayVR] 시나리오 실패: " + reason);
         }
@@ -398,8 +399,43 @@ namespace SubwayVR.Scenarios
 #endif
         }
 
+        // ---------- 퀘스트 컨트롤러 버튼 (키보드 없이 진행) ----------
+        // A(오른손 주 버튼) 또는 트리거: 브리핑 건너뛰기 / 결과 화면에서 다시 하기
+        // B(오른손 보조 버튼): 결과 화면에서 다음 시나리오
+        static InputAction padA, padB, padTrigger;
+        static void EnsurePadActions()
+        {
+            if (padA != null) return;
+            padA = new InputAction("ScenarioA", InputActionType.Button);
+            padA.AddBinding("<XRController>{RightHand}/primaryButton");
+            padA.AddBinding("<XRController>{LeftHand}/primaryButton");
+            padB = new InputAction("ScenarioB", InputActionType.Button);
+            padB.AddBinding("<XRController>{RightHand}/secondaryButton");
+            padB.AddBinding("<XRController>{LeftHand}/secondaryButton");
+            padTrigger = new InputAction("ScenarioTrigger", InputActionType.Button);
+            padTrigger.AddBinding("<XRController>{RightHand}/triggerPressed");
+            padTrigger.AddBinding("<XRController>{LeftHand}/triggerPressed");
+            padA.Enable(); padB.Enable(); padTrigger.Enable();
+        }
+
+        void HandlePadButtons()
+        {
+            EnsurePadActions();
+            if (switching) return;
+            if (state == State.Success || state == State.Failed)
+            {
+                // 결과가 뜬 직후 실수로 눌리지 않도록 1초 대기
+                if (Time.time - resultTime < 1) return;
+                if (padA.WasPressedThisFrame()) Restart();
+                else if (padB.WasPressedThisFrame()) NextScenario();
+            }
+        }
+        float resultTime;
+
         bool SkipPressed()
         {
+            EnsurePadActions();
+            if (padA.WasPressedThisFrame() || padTrigger.WasPressedThisFrame()) return true;
 #if ENABLE_INPUT_SYSTEM
             var k = Keyboard.current;
             if (k != null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame)) return true;

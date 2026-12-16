@@ -294,7 +294,7 @@ namespace SubwayVR.Scenarios.EditorTools
             d.objectives = new[]
             {
                 O(ScenarioEvents.Crouched, "자세를 낮추세요", "연기는 위로 올라갑니다. 몸을 숙이면 시야가 넓어지고 연기를 덜 마십니다."),
-                O(ScenarioEvents.IntercomCalled, "비상인터폰으로 신고", "객차 양 끝 벽의 비상인터폰 호출 버튼을 눌러 기관사에게 연기 발생을 알리세요. (PC 테스트: 가까이서 T)"),
+                O(ScenarioEvents.IntercomCalled, "비상인터폰으로 신고", "객차 양 끝 벽의 비상인터폰 호출 버튼을 눌러 기관사에게 연기 발생을 알리세요."),
                 O(ScenarioEvents.CockOperated, "비상개폐장치 조작", "출입문 옆 좌석 하부 콕크 또는 문 옆 상부 비상핸들의 덮개를 열고 손잡이를 돌리세요."),
                 O(ScenarioEvents.TrainDoorOpen, "열차 문과 스크린도어 열기", "문을 손으로 밀어 여세요."),
                 O(ScenarioEvents.ReachedPlatform, "승강장으로 나가기", "자세를 낮춘 채 벽이나 난간을 짚으며 이동하세요."),
@@ -341,9 +341,9 @@ namespace SubwayVR.Scenarios.EditorTools
             {
                 O("fire_spotted", "화재 위치 확인", "연기가 나는 객차 끝 좌석 쪽을 바라보세요."),
                 // 갈래 A: 초기 진화
-                B("extinguish", "extinguisher_taken", "소화기로 초기 진화", "불이 아직 작다면 가까운 객차 끝 소화기를 손으로 잡아 꺼내세요. (PC: G)"),
-                B("extinguish", "extinguisher_pin", "안전핀 뽑기", "다른 손으로 손잡이 위 노란 고리를 잡아 당기세요. (PC: P)"),
-                B("extinguish", ScenarioEvents.FireExtinguished, "불의 아래쪽에 분사", "2~3m 떨어져 노즐을 불 밑동으로 향하고 트리거(레버)를 꽉 쥐세요. 불이 천장까지 커지면 즉시 대피! (PC: 왼클릭)"),
+                B("extinguish", "extinguisher_taken", "소화기로 초기 진화", "불이 아직 작다면 가까운 객차 끝 소화기를 손으로 잡아 꺼내세요."),
+                B("extinguish", "extinguisher_pin", "안전핀 뽑기", "다른 손으로 손잡이 위 노란 고리를 잡아 당기세요."),
+                B("extinguish", ScenarioEvents.FireExtinguished, "불의 아래쪽에 분사", "2~3m 떨어져 노즐을 불 밑동으로 향하고 트리거(레버)를 꽉 쥐세요. 불이 천장까지 커지면 즉시 대피!"),
                 // 갈래 B: 대피
                 B("evacuate", ScenarioEvents.CockOperated, "즉시 대피", "불이 커졌거나 자신이 없으면 출입문 옆 비상개폐장치로 문을 열고 불에서 멀어지세요."),
                 B("evacuate", ScenarioEvents.TrainDoorOpen, "열차 문과 스크린도어 열기", "문을 손으로 밀어 여세요."),

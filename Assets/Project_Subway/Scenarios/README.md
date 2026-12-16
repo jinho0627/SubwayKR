@@ -38,6 +38,10 @@ fireHazard.ApplyExtinguisher(Time.deltaTime); // 소화기 분사 중 매 프레
 ```
 표준 id: `crouched, emergency_cock, train_door_open, screen_door_open, lamp_taken, lamp_on, intercom_called, fire_out, reached_platform, reached_exit, reached_track, reached_safe_zone`
 
-## PC 테스트 키 (헤드셋 없을 때)
+## 메타 퀘스트 조작
+브리핑: A 버튼 또는 트리거로 바로 시작 · 결과 화면: A 다시 하기, B 다음 시나리오 ·
+소화기: 그립으로 잡기 → 다른 손 그립으로 노란 핀 뽑기 → 트리거로 분사 · 인터폰: 호출 버튼을 손으로 잡거나 트리거
+
+## PC 테스트 키 (개발용, 헤드셋 없을 때만)
 WASD 이동 · 마우스 우클릭 드래그 시점 · C/Ctrl 자세 낮추기 · Shift 달리기 · Space 브리핑 건너뛰기 ·
 F 가까운 불에 소화기 분사 · G 가까운 소화기 집기/놓기 · P 안전핀 · 마우스 왼쪽 분사 · T 가까운 인터폰 호출 · E 현재 목표 강제 완료 · R 다시 시작 · N 다음 시나리오 · 1/2/3 시나리오 선택

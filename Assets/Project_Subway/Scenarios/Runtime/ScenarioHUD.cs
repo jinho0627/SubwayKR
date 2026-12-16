@@ -117,7 +117,7 @@ namespace SubwayVR.Scenarios
             switch (mgr.state)
             {
                 case ScenarioManager.State.Briefing:
-                    SetCenter($"<size=40><b>{d?.displayName}</b></size>\n\n{d?.briefing}\n\n<size=22><color=#9fb4c8>잠시 후 시작합니다 (Space: 바로 시작)</color></size>");
+                    SetCenter($"<size=40><b>{d?.displayName}</b></size>\n\n{d?.briefing}\n\n<size=22><color=#9fb4c8>잠시 후 시작합니다 (A 버튼 또는 트리거: 바로 시작)</color></size>");
                     objective.text = warning.text = status.text = "";
                     break;
                 case ScenarioManager.State.Running:
@@ -129,11 +129,11 @@ namespace SubwayVR.Scenarios
                     break;
                 case ScenarioManager.State.Success:
                     objective.text = warning.text = status.text = "";
-                    SetCenter($"<size=46><color=#5dff9a><b>{(mgr.AltSuccess ? d?.altSuccessTitle : "대피 성공")}</b></color></size>\n\n소요 시간 {mgr.Elapsed:0}초 · 연기 노출 {mgr.Exposure:0}%\n\n{(mgr.AltSuccess ? d?.altSuccessDebrief : d?.successDebrief)}\n\n<size=22><color=#9fb4c8>R: 다시 하기   N: 다음 시나리오</color></size>");
+                    SetCenter($"<size=46><color=#5dff9a><b>{(mgr.AltSuccess ? d?.altSuccessTitle : "대피 성공")}</b></color></size>\n\n소요 시간 {mgr.Elapsed:0}초 · 연기 노출 {mgr.Exposure:0}%\n\n{(mgr.AltSuccess ? d?.altSuccessDebrief : d?.successDebrief)}\n\n<size=22><color=#9fb4c8>A: 다시 하기   B: 다음 시나리오</color></size>");
                     break;
                 case ScenarioManager.State.Failed:
                     objective.text = warning.text = status.text = "";
-                    SetCenter($"<size=46><color=#ff6a55><b>대피 실패</b></color></size>\n\n{mgr.FailReason}\n\n{d?.failDebrief}\n\n<size=22><color=#9fb4c8>R: 다시 하기</color></size>");
+                    SetCenter($"<size=46><color=#ff6a55><b>대피 실패</b></color></size>\n\n{mgr.FailReason}\n\n{d?.failDebrief}\n\n<size=22><color=#9fb4c8>A: 다시 하기   B: 다음 시나리오</color></size>");
                     break;
                 default:
                     SetCenter("불러오는 중...");
