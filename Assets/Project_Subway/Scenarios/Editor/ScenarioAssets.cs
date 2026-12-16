@@ -155,7 +155,7 @@ namespace SubwayVR.Scenarios.EditorTools
             t.color = fg;
             t.text = text;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
             t.resizeTextForBestFit = true;
             t.resizeTextMinSize = 10;
             t.resizeTextMaxSize = size;
