@@ -6,6 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Project_Subway/Education/Scenes/Practice.unity
+    guid: 481a0d98bb2ca0e4caad9505c17b125c
+  - enabled: 1
+    path: Assets/Project_Subway/Education/Scenes/Chapter01_Blackout.unity
+    guid: 35c1decc4e550f142870a78792f686c8
+  - enabled: 1
+    path: Assets/Project_Subway/Education/Scenes/Chapter02_Fire.unity
+    guid: 5117a513832a63043a541f8b1d9e50e6
+  - enabled: 1
     path: Assets/Project_Subway/Scenes/Escape_Basic.unity
     guid: b07663a90df29dc4094d8f532309985c
   - enabled: 0

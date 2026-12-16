@@ -1,0 +1,264 @@
+﻿// 교육용 씬 빌더 (1/2): XR Rig 정리, 자막 HUD, 마스크 착용 시야.
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Events;
+using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
+using UnityEngine.XR.Interaction.Toolkit.UI;
+using Unity.XR.CoreUtils;
+
+namespace SubwayEdu.EditorTools
+{
+    public class EduRig
+    {
+        public GameObject root;
+        public Camera cam;
+        public NearFarInteractor left, right;
+        public XRRayInteractor teleportRay;
+        public TeleportationProvider teleportProvider;
+        public ContinuousMoveProvider move;
+        public EduTeleport teleport;
+        public EduMaskVision vision;
+    }
+
+    public static class EduRigHud
+    {
+        const string RigPrefab = "Assets/Samples/XR Interaction Toolkit/3.7.0/Starter Assets/Prefabs/XR Origin (XR Rig).prefab";
+        const string FontPath = "Assets/Project_Subway/VR/Resources/Fonts/NotoSansKR.ttf";
+        public static Font KFont => AssetDatabase.LoadAssetAtPath<Font>(FontPath);
+
+        static void Kill(Component c) { if (c) Object.DestroyImmediate(c); }
+        static void KillByName(GameObject g, params string[] typeNames)
+        {
+            foreach (var c in g.GetComponentsInChildren<Component>(true).Where(c => c && typeNames.Contains(c.GetType().Name)).ToArray())
+                Object.DestroyImmediate(c);
+        }
+
+        /// <summary>
+        /// XRI Starter Rig를 풀어서(Unpack) 이번 교육 조작에 맞게 정리한다.
+        /// 양손 Near-Far(Grip 잡기 / Trigger 사용 / 빈손 Trigger로 UI), 왼쪽 스틱 머리 기준 이동,
+        /// 오른쪽 스틱 좌우 연속 회전(느리게), 텔레포트는 연습 씬에서만 X 버튼.
+        /// </summary>
+        public static EduRig BuildRig(Transform parent, Vector3 pos, float yaw, bool teleport, float turnSpeed = 25f)
+        {
+            var rig = new EduRig();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RigPrefab);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.name = "XR Origin (Edu)";
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+            rig.root = go;
+
+            var origin = go.GetComponent<XROrigin>();
+            origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Floor;
+            origin.CameraYOffset = 1.36144f;
+            rig.cam = origin.Camera;
+            rig.cam.nearClipPlane = .02f;
+
+            // 스타터 전용 입력 전환 관리자·상호작용 그룹은 쓰지 않는다 (입력은 아래에서 직접 지정)
+            KillByName(go, "ControllerInputActionManager", "XRInteractionGroup",
+                "SnapTurnProvider", "GrabMoveProvider", "TwoHandedGrabMoveProvider", "ClimbProvider", "ClimbTeleportInteractor",
+                "ClimbTeleportDestinationIndicator", "JumpProvider");
+            foreach (var t in go.GetComponentsInChildren<Transform>(true).Where(t => t && (t.name == "Poke Interactor" || t.name == "Climb" || t.name == "Jump" || t.name == "Grab Move")).ToArray())
+                if (t) Object.DestroyImmediate(t.gameObject);
+
+            var leftCtl = go.GetComponentsInChildren<Transform>(true).First(t => t.name == "Left Controller");
+            var rightCtl = go.GetComponentsInChildren<Transform>(true).First(t => t.name == "Right Controller");
+            rig.left = leftCtl.GetComponentInChildren<NearFarInteractor>(true);
+            rig.right = rightCtl.GetComponentInChildren<NearFarInteractor>(true);
+            foreach (var nf in new[] { rig.left, rig.right })
+            {
+                nf.enableUIInteraction = true;
+                nf.selectActionTrigger = XRBaseInputInteractor.InputTriggerType.StateChange;
+            }
+            // 손 식별 + 가까운 물건만 잡기
+            var lh = leftCtl.gameObject.AddComponent<EduHand>(); lh.side = EduHand.Side.Left; lh.interactor = rig.left;
+            var rh = rightCtl.gameObject.AddComponent<EduHand>(); rh.side = EduHand.Side.Right; rh.interactor = rig.right;
+
+            // 텔레포트 레이: 왼손만, X(Primary) 누르는 동안만 켠다. 스틱 앞으로 밀기 텔레포트는 끈다.
+            var rightTp = rightCtl.Find("Teleport Interactor");
+            if (rightTp) Object.DestroyImmediate(rightTp.gameObject);
+            var leftTp = leftCtl.Find("Teleport Interactor");
+            rig.teleportRay = leftTp ? leftTp.GetComponent<XRRayInteractor>() : null;
+            if (rig.teleportRay)
+            {
+                rig.teleportRay.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.Unused;
+                rig.teleportRay.activateInput.inputSourceMode = XRInputButtonReader.InputSourceMode.Unused;
+                rig.teleportRay.enableUIInteraction = false;
+                if (!teleport) { Object.DestroyImmediate(leftTp.gameObject); rig.teleportRay = null; }
+            }
+
+            // 회전: 오른쪽 스틱 좌우만, 연속, 느리게 (Inspector에서 turnSpeed 조절)
+            var turn = go.GetComponentInChildren<ContinuousTurnProvider>(true);
+            turn.turnSpeed = turnSpeed;
+            turn.enableTurnLeftRight = true;
+            turn.enableTurnAround = false;
+            turn.leftHandTurnInput.inputSourceMode = XRInputValueReader.InputSourceMode.Unused;
+            // 이동: 왼쪽 스틱, 머리 기준
+            var move = go.GetComponentInChildren<ContinuousMoveProvider>(true);
+            move.moveSpeed = 1.6f;
+            move.enableStrafe = true;
+            move.enableFly = false;
+            move.rightHandMoveInput.inputSourceMode = XRInputValueReader.InputSourceMode.Unused;
+            rig.move = move;
+            rig.teleportProvider = go.GetComponentInChildren<TeleportationProvider>(true);
+
+            if (teleport && rig.teleportRay)
+            {
+                rig.teleport = go.AddComponent<EduTeleport>();
+                rig.teleport.teleportRay = rig.teleportRay;
+                rig.teleport.provider = rig.teleportProvider;
+                rig.teleport.moveProvider = move;
+            }
+
+            // 머리 위치 표시(구역 판정용)
+            var head = rig.cam.gameObject;
+            var sc = head.AddComponent<SphereCollider>(); sc.isTrigger = true; sc.radius = .12f;
+            var rb = head.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;
+            head.AddComponent<EduHeadMarker>();
+
+            rig.vision = BuildMaskVision(rig.cam.transform);
+            return rig;
+        }
+
+        /// <summary>마스크 착용 시 시야 가장자리에만 보이는 얇은 후드·창 테두리 (가운데 HUD와 겹치지 않음).</summary>
+        static EduMaskVision BuildMaskVision(Transform cam)
+        {
+            var g = new GameObject("MaskVision");
+            g.transform.SetParent(cam, false);
+            var vision = g.AddComponent<EduMaskVision>();
+            var frameMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.205f, .16f), new Vector2(.55f, .45f), .21f, .06f), "MaskVision_Frame");
+            var rimMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.198f, .153f), new Vector2(.212f, .167f), .209f, 0f), "MaskVision_Rim");
+            var hoodMat = EduMeshKit.Transparent("MaskVision_Hood", new Color(.20f, .21f, .23f, .96f), .5f, true); EduMeshKit.DoubleSided(hoodMat);
+            var rimMat = EduMeshKit.Transparent("MaskVision_Rim", new Color(.05f, .05f, .06f, .95f), .5f, true); EduMeshKit.DoubleSided(rimMat);
+            var tintMat = EduMeshKit.Transparent("MaskVision_VisorTint", new Color(1f, .93f, .55f, .07f), .5f, true); EduMeshKit.DoubleSided(tintMat);
+            var tintMesh = EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, 0, .207f), new Vector3(.41f, .32f, .0005f)), "MaskVision_VisorTint");
+            var frame = new GameObject("Frame").transform; frame.SetParent(g.transform, false);
+            EduMeshKit.Part(frame, "Hood", frameMesh, hoodMat);
+            EduMeshKit.Part(frame, "VisorRim", rimMesh, rimMat);
+
+            vision.frame = frame.gameObject;
+            frame.gameObject.SetActive(false);
+            return vision;
+        }
+
+        // ---------------- HUD ----------------
+        static Material HudOverlayMaterial()
+        {
+            string path = EduMeshKit.MatDir + "Edu_HUD_Overlay.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var sh = Shader.Find("SubwayEdu/HudOverlay");
+            if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+            m.shader = sh;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static Text MakeText(Transform parent, string name, Vector2 pos, Vector2 size, int fontSize, Color color, Color? back, FontStyle style = FontStyle.Normal, TextAnchor anchor = TextAnchor.MiddleCenter)
+        {
+            Transform host = parent;
+            if (back.HasValue)
+            {
+                var bg = new GameObject(name + "_Back", typeof(RectTransform), typeof(Image));
+                bg.transform.SetParent(parent, false);
+                var r = bg.GetComponent<RectTransform>(); r.anchoredPosition = pos; r.sizeDelta = size;
+                bg.GetComponent<Image>().color = back.Value;
+                host = bg.transform; pos = Vector2.zero;
+            }
+            var g = new GameObject(name, typeof(RectTransform), typeof(Text));
+            g.transform.SetParent(host, false);
+            var rt = g.GetComponent<RectTransform>(); rt.anchoredPosition = pos; rt.sizeDelta = size - new Vector2(24, 8);
+            var t = g.GetComponent<Text>();
+            t.font = KFont; t.fontSize = fontSize; t.color = color; t.alignment = anchor; t.fontStyle = style;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.supportRichText = true; t.raycastTarget = false; t.text = "";
+            return t;
+        }
+
+        public static Button MakeButton(Transform parent, string label, Vector2 pos, Vector2 size, UnityAction action)
+        {
+            var g = new GameObject("Button_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
+            g.transform.SetParent(parent, false);
+            var r = g.GetComponent<RectTransform>(); r.anchoredPosition = pos; r.sizeDelta = size;
+            g.GetComponent<Image>().color = new Color(.16f, .42f, .78f, .95f);
+            var b = g.GetComponent<Button>();
+            var cb = b.colors; cb.highlightedColor = new Color(.55f, .8f, 1f); cb.pressedColor = new Color(.3f, .9f, .5f); cb.disabledColor = new Color(.35f, .35f, .35f, .7f); b.colors = cb;
+            var t = MakeText(g.transform, "Label", Vector2.zero, size, 26, Color.white, null, FontStyle.Bold);
+            t.text = label;
+            UnityEventTools.AddPersistentListener(b.onClick, action);
+            return b;
+        }
+
+        public class Hud { public EduGuide guide; public Transform checklistPanel; public Transform resultPanel; public EduSceneLoader loader; }
+
+        public static Hud BuildHud(Transform parent, Camera cam)
+        {
+            var hud = new Hud();
+            var es = new GameObject("EventSystem", typeof(EventSystem), typeof(XRUIInputModule));
+            es.transform.SetParent(parent, false);
+
+            var canvasGo = new GameObject("HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(TrackedDeviceGraphicRaycaster));
+            canvasGo.transform.SetParent(parent, false);
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.worldCamera = cam;
+            canvas.sortingOrder = 10;
+            canvasGo.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 3;
+            var rt = canvasGo.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(900, 640);
+            rt.localScale = Vector3.one * .001f;
+            canvasGo.transform.position = cam.transform.position + cam.transform.forward * 1.6f;
+
+            var guide = canvasGo.AddComponent<EduGuide>();
+            guide.head = cam.transform;
+            guide.followRoot = canvasGo.transform;
+            var dark = new Color(0, 0, 0, .62f);
+            guide.situationText = MakeText(canvasGo.transform, "Situation", new Vector2(0, 268), new Vector2(860, 96), 22, new Color(.85f, .88f, .92f), dark);
+            guide.objectiveText = MakeText(canvasGo.transform, "Objective", new Vector2(0, 150), new Vector2(860, 120), 30, new Color(1f, .9f, .35f), new Color(0, 0, 0, .72f), FontStyle.Bold);
+            guide.hintText = MakeText(canvasGo.transform, "Hint", new Vector2(0, 50), new Vector2(760, 64), 25, new Color(.55f, .95f, 1f), dark);
+            guide.toastText = MakeText(canvasGo.transform, "Toast", new Vector2(0, -40), new Vector2(820, 90), 26, Color.white, new Color(.45f, .22f, .02f, .82f));
+            guide.subtitleText = MakeText(canvasGo.transform, "Subtitle", new Vector2(0, -250), new Vector2(860, 84), 27, Color.white, new Color(0, 0, 0, .78f));
+            var audio = canvasGo.AddComponent<AudioSource>(); audio.playOnAwake = false; audio.spatialBlend = 0;
+            guide.uiAudio = audio;
+
+            // 체크리스트 (연습) - 왼쪽에 비스듬히
+            var cl = new GameObject("ChecklistPanel", typeof(RectTransform), typeof(Image));
+            cl.transform.SetParent(canvasGo.transform, false);
+            var clr = cl.GetComponent<RectTransform>(); clr.sizeDelta = new Vector2(400, 560);
+            cl.transform.localPosition = new Vector3(-700, 20, -120);
+            cl.transform.localRotation = Quaternion.Euler(0, -28, 0);
+            cl.GetComponent<Image>().color = new Color(0, .05f, .12f, .78f);
+            guide.checklistText = MakeText(cl.transform, "ChecklistText", new Vector2(0, 30), new Vector2(390, 480), 20, Color.white, null, FontStyle.Normal, TextAnchor.UpperLeft);
+            guide.checklistPanel = cl;
+            cl.SetActive(false);
+            hud.checklistPanel = cl.transform;
+
+            // 결과 화면
+            var res = new GameObject("ResultPanel", typeof(RectTransform), typeof(Image));
+            res.transform.SetParent(canvasGo.transform, false);
+            res.GetComponent<RectTransform>().sizeDelta = new Vector2(880, 600);
+            res.transform.localPosition = new Vector3(0, 0, -20);
+            res.GetComponent<Image>().color = new Color(.02f, .06f, .1f, .95f);
+            guide.resultTitle = MakeText(res.transform, "ResultTitle", new Vector2(0, 250), new Vector2(840, 70), 32, new Color(.5f, 1f, .6f), null, FontStyle.Bold);
+            guide.resultBody = MakeText(res.transform, "ResultBody", new Vector2(0, 30), new Vector2(840, 360), 22, Color.white, null, FontStyle.Normal, TextAnchor.UpperLeft);
+            guide.resultPanel = res;
+            hud.resultPanel = res.transform;
+
+            hud.loader = canvasGo.AddComponent<EduSceneLoader>();
+            hud.guide = guide;
+            // 안내 HUD는 벽·문·기둥에 가려지지 않게 항상 위에 그린다 (깊이 비교 끔)
+            var overlay = HudOverlayMaterial();
+            foreach (var gr in canvasGo.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) gr.material = overlay;
+            return hud;
+        }
+    }
+}
