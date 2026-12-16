@@ -11,6 +11,7 @@ PASS 잡기: 소화기 본체 (오른손)
 PASS 핀 전 Trigger: 분사 안 됨 
 PASS 잡기: 안전핀 (왼손) 
 PASS 안전핀 제거 
+PASS 물건 든 채 오른쪽 스틱: 시야 고정·물건만 회전 cam=0.0 obj=66.5
 PASS 핀 제거 후에도 본체는 같은 손이 계속 듦 
 PASS 노즐 안 잡으면 본체 손 Trigger로 분사 안 됨 
 PASS 잡기: 소화기 노즐 (반대 손) (왼손) 
@@ -20,7 +21,7 @@ shot spray_Practice
 PASS 목표 조준 분사로 완료 t=2.0s
 PASS Trigger 놓으면 분사 정지 
 PASS 노즐 놓으면 사용 상태 해제 
-PASS 내려놓은 소화기가 바닥에 떨어짐 (14.25, 0.07, 15.89)
+PASS 내려놓은 소화기가 바닥에 떨어짐 (14.21, 0.07, 15.90)
 PASS 잡기 막힘: 출입문 (잠김) (오른손) [released: sel=False ownerSel=- removed=False handDist=1.620 toast=출입문이 잠겨 있습니다. 비상개방장치(하부 콕크 또는 상부 핸들)를 먼저 조작하세요.]
 PASS 잠긴 출입문은 안 움직임 
 PASS 잡기 막힘: 하부 콕크 레버 (덮개 닫힘) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.154 toast=덮개를 먼저 여세요.]
@@ -28,11 +29,11 @@ PASS 덮개 닫힌 레버는 안 돌아감
 PASS 잡기: 하부 비상콕크 덮개 (오른손) 
 PASS 열림: 하부 비상콕크 덮개 value=88
 PASS 잡기: 하부 비상콕크 레버/핸들 (오른손) 
-PASS 해제: 하부 비상콕크 value=76
+PASS 해제: 하부 비상콕크 value=75
 PASS 잡기: 상부 비상핸들 덮개 (왼손) 
 PASS 열림: 상부 비상핸들 덮개 value=88
 PASS 잡기: 상부 비상핸들 레버/핸들 (왼손) 
-PASS 해제: 상부 비상핸들 value=76
+PASS 해제: 상부 비상핸들 value=75
 PASS 레버만으로는 문이 자동으로 안 열림 
 PASS 공기 빠짐 대기 후 문 잠금 해제 
 shot practice_door_released
@@ -87,7 +88,7 @@ PASS 기관사 응답 완료
 PASS 잡기: 상부 비상핸들 덮개 (오른손) 
 PASS 열림: 상부 비상핸들 덮개 value=88
 PASS 잡기: 상부 비상핸들 레버/핸들 (오른손) 
-PASS 해제: 상부 비상핸들 value=76
+PASS 해제: 상부 비상핸들 value=75
 PASS 상부 핸들만으로 문 잠금 해제 
 PASS 잡기: 출입문 (오른손) 
 PASS 출입문 통과 가능 
@@ -122,12 +123,13 @@ PASS 잡기: 앞마개 (왼손)
 diag2 L=(19.97, 1.36, -8.84) cap=(20.04, 1.29, -8.78) Lsel=FrontCap
 PASS 잡기: 뒷마개 (왼손) 
 PASS 마스크 착용 
-diag ext dropped=(19.91, 0.09, -8.13) kin=False active=True enabled=True
+diag ext dropped=(19.90, 0.09, -8.15) kin=False active=True enabled=True
 PASS 잡기: 내려놓은 소화기 (오른손) 
 shot ch2_fire_view
 PASS 핀 전 Trigger: 분사 안 됨 
 PASS 잡기: 안전핀 (왼손) 
 PASS 안전핀 제거 
+PASS 물건 든 채 오른쪽 스틱: 시야 고정·물건만 회전 cam=0.0 obj=65.7
 PASS 핀 제거 후에도 본체는 같은 손이 계속 듦 
 PASS 노즐 안 잡으면 본체 손 Trigger로 분사 안 됨 
 PASS 잡기: 소화기 노즐 (반대 손) (왼손) 
@@ -153,4 +155,4 @@ PASS 연습으로 돌아가기 후 상태 초기화
 PASS 씬 전환 후 XR Origin 1개 
 PASS 씬 전환 후 EduGuide 1개 
 
-== 결과: PASS 132 / FAIL 0 / 오류 로그 0
+== 결과: PASS 134 / FAIL 0 / 오류 로그 0

@@ -294,6 +294,21 @@ namespace SubwayEdu.Tests
             yield return MoveBy(L, (L.ctl.position - ext.transform.position).normalized * .12f);
             yield return null;
             Check("안전핀 제거", ext.PinRemoved);
+            // 물건을 든 채 오른쪽 스틱: 시야는 그대로, 든 물건만 돈다
+            {
+                var pitchC = FindAnyObjectByType<EduPitch>();
+                var reader = pitchC.turn.rightHandTurnInput;
+                var mode0 = reader.inputSourceMode;
+                var camYaw0 = Camera.main.transform.eulerAngles.y; var objRot0 = ext.transform.rotation;
+                reader.inputSourceMode = UnityEngine.XR.Interaction.Toolkit.Inputs.Readers.XRInputValueReader.InputSourceMode.ManualValue;
+                reader.manualValue = new Vector2(1, 0);
+                yield return new WaitForSeconds(.8f);
+                reader.manualValue = Vector2.zero; reader.inputSourceMode = mode0;
+                yield return new WaitForSeconds(.3f);
+                float camTurn = Mathf.Abs(Mathf.DeltaAngle(camYaw0, Camera.main.transform.eulerAngles.y));
+                float objTurn = Quaternion.Angle(objRot0, ext.transform.rotation);
+                Check("물건 든 채 오른쪽 스틱: 시야 고정·물건만 회전", camTurn < 1f && objTurn > 10f, $"cam={camTurn:F1} obj={objTurn:F1}");
+            }
             Check("핀 제거 후에도 본체는 같은 손이 계속 듦", grab.isSelected && grab.interactorsSelecting[0] == (IXRSelectInteractor)R.nf);
             yield return Release(L);
             Trigger(R, true); yield return null;

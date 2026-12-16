@@ -108,8 +108,14 @@ namespace SubwayEdu.EditorTools
             turn.enableTurnAround = false;
             turn.leftHandTurnInput.inputSourceMode = XRInputValueReader.InputSourceMode.Unused;
             // 오른쪽 스틱 위·아래: 시야 위·아래 (사용자 요청), 스틱 누르면 수평 복귀
-            var pitch = go.AddComponent<EduPitch>(); pitch.turn = turn; pitch.yawSpeed = 120f; pitch.speed = 90f; turn.enabled = false; // 오른쪽 스틱 = 자유 시야 (EduPitch)
+            var pitch = go.AddComponent<EduPitch>(); pitch.turn = turn; pitch.yawSpeed = 60f; pitch.speed = 45f; turn.enabled = false; // 오른쪽 스틱 = 자유 시야 (EduPitch)
             go.AddComponent<EduPosture>(); // A 점프, B 앉기
+            // 물건을 든 채 스틱 앞뒤로 물건이 멀어지거나 다가오는 XRI 기본 조작을 끈다 (스틱은 물건 돌리기에 씀)
+            foreach (var ac in go.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Attachment.InteractionAttachController>(true))
+            {
+                ac.useManipulationInput = false;
+                ac.manipulationInput.inputSourceMode = XRInputValueReader.InputSourceMode.Unused;
+            }
             go.AddComponent<EduInputProbe>(); // 실기기 점검 기록 (Editor.log)
             // 이동: 왼쪽 스틱, 머리 기준
             var move = go.GetComponentInChildren<ContinuousMoveProvider>(true);
