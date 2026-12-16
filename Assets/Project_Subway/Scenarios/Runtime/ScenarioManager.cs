@@ -273,12 +273,43 @@ namespace SubwayVR.Scenarios
         {
             if (state != State.Running && state != State.Briefing) return;
             if (id == successEvent && state == State.Running) Succeed();
+            else if (definition && !string.IsNullOrEmpty(definition.altSuccessEvent) && id == definition.altSuccessEvent && state == State.Running)
+            {
+                AltSuccess = true;
+                Succeed();
+            }
+            else if (id == "fire_uncontrollable")
+                hud.ShowSubtitle("경고", "불이 천장까지 커졌습니다! 소화기로는 끌 수 없습니다. 지금 바로 대피하세요.", 6);
         }
+
+        /// <summary>갈림길에서 정해진 갈래 (없으면 null).</summary>
+        public string ChosenBranch { get; private set; }
+        public bool AltSuccess { get; private set; }
+        readonly HashSet<int> skipped = new HashSet<int>();
+        public bool IsObjectiveSkipped(int i) => skipped.Contains(i);
 
         void AdvanceObjectives()
         {
             var objs = definition ? definition.objectives : null;
             if (objs == null) return;
+            // 갈림길: 불이 커지면 진화 갈래는 끝, 아니면 먼저 행동한 갈래로 결정
+            //        진화하다가 대피로 바꾸는 것은 언제든 가능 (대피 갈래가 우선)
+            string chosen = null;
+            bool hasEvac = objs.Any(o => o.branch == "evacuate");
+            if (hasEvac && (ScenarioEvents.HasRaised("fire_uncontrollable") || objs.Any(o => o.branch == "evacuate" && ScenarioEvents.HasRaised(o.eventId))))
+                chosen = "evacuate";
+            else
+                foreach (var o in objs)
+                    if (!string.IsNullOrEmpty(o.branch) && ScenarioEvents.HasRaised(o.eventId)) { chosen = o.branch; break; }
+            if (chosen != ChosenBranch)
+            {
+                ChosenBranch = chosen;
+                foreach (var i in skipped) done.Remove(i);
+                skipped.Clear();
+                if (chosen != null)
+                    for (int i = 0; i < objs.Length; i++)
+                        if (!string.IsNullOrEmpty(objs[i].branch) && objs[i].branch != chosen) { done.Add(i); skipped.Add(i); }
+            }
             for (int i = 0; i < objs.Length; i++)
                 if (!done.Contains(i) && ScenarioEvents.HasRaised(objs[i].eventId))
                 {

@@ -13,6 +13,8 @@ namespace SubwayVR.Scenarios
         [TextArea] public string hint;
         [Tooltip("선택 목표는 다음 필수 목표가 완료되면 건너뜀")]
         public bool optional;
+        [Tooltip("갈림길: 비워 두면 공통 목표. 같은 이름끼리 한 갈래 (예: extinguish / evacuate). 한 갈래의 목표를 하나라도 하면 그 갈래로 정해지고 나머지 갈래는 사라진다")]
+        public string branch;
     }
 
     /// <summary>시나리오 한 개의 설정. 씬에 배치된 위험요소(연기/불)와 별개로 규칙·연출 값을 담는다.</summary>
@@ -61,5 +63,9 @@ namespace SubwayVR.Scenarios
         [Header("결과")]
         [TextArea(2, 6)] public string successDebrief;
         [TextArea(2, 6)] public string failDebrief;
+        [Tooltip("다른 방법으로 끝나는 성공 (예: 작은 불 초기 진화 = fire_out). 비우면 없음")]
+        public string altSuccessEvent;
+        public string altSuccessTitle = "초기 진화 성공";
+        [TextArea(2, 6)] public string altSuccessDebrief;
     }
 }

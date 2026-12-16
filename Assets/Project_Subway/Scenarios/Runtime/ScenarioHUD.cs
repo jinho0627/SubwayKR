@@ -126,7 +126,7 @@ namespace SubwayVR.Scenarios
                     break;
                 case ScenarioManager.State.Success:
                     objective.text = warning.text = status.text = "";
-                    SetCenter($"<size=46><color=#5dff9a><b>대피 성공</b></color></size>\n\n소요 시간 {mgr.Elapsed:0}초 · 연기 노출 {mgr.Exposure:0}%\n\n{d?.successDebrief}\n\n<size=22><color=#9fb4c8>R: 다시 하기   N: 다음 시나리오</color></size>");
+                    SetCenter($"<size=46><color=#5dff9a><b>{(mgr.AltSuccess ? d?.altSuccessTitle : "대피 성공")}</b></color></size>\n\n소요 시간 {mgr.Elapsed:0}초 · 연기 노출 {mgr.Exposure:0}%\n\n{(mgr.AltSuccess ? d?.altSuccessDebrief : d?.successDebrief)}\n\n<size=22><color=#9fb4c8>R: 다시 하기   N: 다음 시나리오</color></size>");
                     break;
                 case ScenarioManager.State.Failed:
                     objective.text = warning.text = status.text = "";
@@ -143,7 +143,19 @@ namespace SubwayVR.Scenarios
             if (!d || d.objectives == null || d.objectives.Length == 0) return "";
             var sb = new StringBuilder();
             int cur = mgr.CurrentObjective;
-            if (cur < d.objectives.Length)
+            if (cur < d.objectives.Length && !string.IsNullOrEmpty(d.objectives[cur].branch) && mgr.ChosenBranch == null)
+            {
+                // 갈림길: 각 갈래의 첫 목표를 함께 보여 주고 고르게 함
+                sb.Append("<b>▶ 판단하세요</b>");
+                var shown = new System.Collections.Generic.HashSet<string>();
+                foreach (var o in d.objectives)
+                {
+                    if (string.IsNullOrEmpty(o.branch) || !shown.Add(o.branch)) continue;
+                    sb.Append("\n<size=24>• <b>").Append(o.title).Append("</b></size>");
+                    if (!string.IsNullOrEmpty(o.hint)) sb.Append("\n<size=21><color=#c9d6e2>   ").Append(o.hint).Append("</color></size>");
+                }
+            }
+            else if (cur < d.objectives.Length)
             {
                 var o = d.objectives[cur];
                 sb.Append("<b>▶ ").Append(o.title).Append("</b>");
@@ -151,8 +163,14 @@ namespace SubwayVR.Scenarios
                 if (!string.IsNullOrEmpty(o.hint)) sb.Append("\n<size=23><color=#c9d6e2>").Append(o.hint).Append("</color></size>");
             }
             int count = 0;
-            for (int i = 0; i < d.objectives.Length; i++) if (mgr.IsObjectiveDone(i)) count++;
-            sb.Append($"\n<size=20><color=#8aa0b4>진행 {count}/{d.objectives.Length}</color></size>");
+            int total = 0;
+            for (int i = 0; i < d.objectives.Length; i++)
+            {
+                if (mgr.IsObjectiveSkipped(i)) continue;
+                total++;
+                if (mgr.IsObjectiveDone(i)) count++;
+            }
+            sb.Append($"\n<size=20><color=#8aa0b4>진행 {count}/{total}</color></size>");
             return sb.ToString();
         }
 

@@ -231,6 +231,13 @@ namespace SubwayVR.Scenarios.EditorTools
                         if (i.gameObject.scene.name.StartsWith("Scenario")) sb.AppendLine($"interactable {i.name} mgr={(i.interactionManager ? i.interactionManager.GetInstanceID().ToString() : "null")} layers={i.interactionLayers.value}");
                     result = sb.ToString();
                 }
+                else if (cmd == "state" || cmd.StartsWith("raise "))
+                {
+                    if (cmd.StartsWith("raise ")) ScenarioEvents.Raise(cmd.Substring(6).Trim());
+                    var m = ScenarioManager.Instance ? ScenarioManager.Instance : UnityEngine.Object.FindAnyObjectByType<ScenarioManager>();
+                    var d = m ? m.definition : null;
+                    result = m ? $"state={m.state} branch={m.ChosenBranch ?? "-"} alt={m.AltSuccess} cur={m.CurrentObjective}:{(d && m.CurrentObjective < d.objectives.Length ? d.objectives[m.CurrentObjective].title : "-")}" : "no manager";
+                }
                 else if (cmd == "campos")
                 {
                     var sb = new System.Text.StringBuilder();

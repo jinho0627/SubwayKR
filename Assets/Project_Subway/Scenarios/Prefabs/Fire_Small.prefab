@@ -56,6 +56,7 @@ MonoBehaviour:
   toughness: 3.5
   heatRadius: 1.7
   burnRadius: 0.45
+  uncontrollableAt: 0
   fireLight: {fileID: 3126767974206192429}
   lightIntensity: 5
   systems:

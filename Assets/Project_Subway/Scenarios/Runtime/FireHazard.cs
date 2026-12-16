@@ -16,6 +16,7 @@ namespace SubwayVR.Scenarios
         [Tooltip("소화에 필요한 총 분사량(초). 소화기 1회 분사 ≈ 1")] public float toughness = 4;
         [Tooltip("열 위험 반경 (intensity 1 기준, m)")] public float heatRadius = 2.2f;
         [Tooltip("이 반경 안에 들어가면 즉시 위험 (intensity 1 기준)")] public float burnRadius = .8f;
+        [Tooltip("불이 이 크기 이상 커지면 소화기로 끌 수 없게 됨 (0 이면 사용 안 함)")] [Range(0, 1)] public float uncontrollableAt = 0;
         public Light fireLight;
         public float lightIntensity = 6;
         public ParticleSystem[] systems;
@@ -48,6 +49,11 @@ namespace SubwayVR.Scenarios
         {
             if (IsOut) return;
             if (growthPerSecond > 0 && ScenarioManager.Running) intensity = Mathf.Clamp01(intensity + growthPerSecond * Time.deltaTime);
+            if (uncontrollableAt > 0 && extinguishable && intensity >= uncontrollableAt)
+            {
+                extinguishable = false;
+                ScenarioEvents.Raise("fire_uncontrollable");
+            }
             Apply();
         }
 
