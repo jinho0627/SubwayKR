@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 namespace SubwayEdu
@@ -88,7 +88,7 @@ namespace SubwayEdu
                 case Step.Discover: EduGuide.Objective("경보를 확인하세요."); break;
                 case Step.TakeExtinguisher: EduGuide.Objective("열차 안 객차 끝 벽의 소화기를 먼저 확보하세요. (Grip으로 본체 들기)\n연기 쪽으로 갔다가 돌아오지 않도록 열차 안에서 미리 챙깁니다."); break;
                 case Step.GoPlatform: EduGuide.Objective("열린 출입문으로 승강장에 나가세요."); break;
-                case Step.WearMask: EduGuide.Objective("계단 오른쪽 구호용품 보관함에서 마스크를 꺼내 앞뒤 마개를 제거하고 착용하세요.\n(소화기는 바닥에 내려놓거나 반대 손으로 옮겨도 됩니다)"); break;
+                case Step.WearMask: EduGuide.Objective("승강장 오른쪽 끝 벽의 비상용품함(파란 유리문)에서 마스크를 꺼내 앞뒤 마개를 제거하고 착용하세요.\n(소화기는 바닥에 내려놓거나 반대 손으로 옮겨도 됩니다)"); break;
                 case Step.PullPin: EduGuide.Objective("소화기를 들고 반대 손으로 안전핀을 당겨 빼세요."); break;
                 case Step.Extinguish: EduGuide.Objective("퇴로(계단)를 등지고 바닥 표시 위치에서 불의 아래쪽을 향해 Trigger로 분사하세요."); break;
                 case Step.PutDown: EduGuide.Objective("불이 꺼졌습니다. 소화기를 내려놓으세요. (Grip 놓기)"); break;

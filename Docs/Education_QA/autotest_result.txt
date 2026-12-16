@@ -31,7 +31,7 @@ PASS 덮개 닫힌 레버는 안 돌아감
 PASS 잡기: 하부 비상콕크 덮개 (오른손) 
 PASS 열림: 하부 비상콕크 덮개 value=88
 PASS 잡기: 하부 비상콕크 레버/핸들 (오른손) 
-PASS 해제: 하부 비상콕크 value=76
+PASS 해제: 하부 비상콕크 value=75
 PASS 잡기: 상부 비상핸들 덮개 (왼손) 
 PASS 열림: 상부 비상핸들 덮개 value=88
 PASS 잡기: 상부 비상핸들 레버/핸들 (왼손) 
@@ -51,9 +51,9 @@ PASS 잡기: 스크린도어 문짝 (오른손)
 PASS 스크린도어 통과 가능 폭 width=0.86
 PASS 문 두 개가 열린 뒤 승강장 텔레포트 표식 켜짐 
 shot practice_doors_open
-PASS 잡기 막힘: 마스크 (보관함 문 닫힘) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.319 toast=연습 완료: 스크린도어 수동개방레버 → 문 열기]
-PASS 잡기: 보관함 문 (왼손) 
-PASS 열림: 보관함 문 value=-88
+PASS 잡기 막힘: 마스크 (보관함 문 닫힘) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.293 toast=연습 완료: 스크린도어 수동개방레버 → 문 열기]
+PASS 잡기: 비상용품함 문 (왼손) 
+PASS 열림: 비상용품함 문 (옆으로 밀기) value=0.49
 PASS 잡기: 마스크 (오른손) 
 PASS 마개 있으면 착용 안 됨 
 PASS 잡기: 정화통 앞마개 (왼손) 
@@ -65,7 +65,7 @@ shot practice_mask_caps
 PASS 마스크 착용 (든 손 Trigger) 
 PASS 착용 후 손이 빔 
 shot practice_mask_worn
-PASS 잡기 막힘: 손전등 (덮개 닫힘) (왼손) [released: sel=False ownerSel=- removed=False handDist=0.278 toast=연습 완료: 보관함 마스크: 앞뒤 마개 제거 → 착용]
+PASS 잡기 막힘: 손전등 (덮개 닫힘) (왼손) [released: sel=False ownerSel=- removed=False handDist=0.278 toast=연습 완료: 비상용품함 마스크: 앞뒤 마개 제거 → 착용]
 PASS 잡기: 비상조명등함 덮개 (오른손) 
 PASS 열림: 비상조명등함 덮개 value=90
 PASS 잡기: 손전등 (왼손) 
@@ -80,6 +80,7 @@ PASS 버튼 찾기/활성: 훈련 시작
 PASS 씬 로드 Chapter01_Blackout 
 PASS 챕터1 진행 관리자 
 PASS 텔레포트 없음 
+PASS 시작 시 손전등 꺼짐 (켜진 조명 없음) 
 shot ch1_start
 PASS 잡기 막힘: 상부 비상핸들 덮개 (안내 전) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.198 toast=먼저 객차 끝 인터폰으로 기관사에게 알리고 안내를 기다리세요.]
 PASS 기관사 안내 전엔 덮개 안 열림 
@@ -118,14 +119,15 @@ PASS 텔레포트 없음
 shot ch2_start
 PASS 잡기: 소화기 본체 (오른손) 
 PASS 승강장 도착 
-PASS 잡기: 보관함 문 (왼손) 
-PASS 열림: 보관함 문 value=-88
+PASS 잡기: 비상용품함 문 (왼손) 
+PASS 열림: 비상용품함 문 (옆으로 밀기) value=0.49
 PASS 잡기: 마스크 (오른손) 
-diag mask=(20.24, 1.48, -0.32) R=(20.37, 1.45, -0.32) L=(19.77, 1.61, -0.80) cap=(20.04, 1.41, -0.25) Rsel=EscapeMask_Training Lsel=
+diag mask=(20.29, 1.35, -8.90) R=(20.39, 1.33, -8.90) L=(20.32, 1.61, -8.31) cap=(20.14, 1.27, -8.90) Rsel=EscapeMask_Training Lsel=
 PASS 잡기: 앞마개 (왼손) 
-diag2 L=(19.99, 1.46, -0.27) cap=(20.04, 1.41, -0.25) Lsel=FrontCap
+diag2 L=(20.09, 1.32, -8.85) cap=(20.14, 1.27, -8.90) Lsel=FrontCap
 PASS 잡기: 뒷마개 (왼손) 
 PASS 마스크 착용 
+diag ext dropped=(19.92, 0.18, -8.17) kin=False active=True enabled=True
 PASS 잡기: 내려놓은 소화기 (오른손) 
 shot ch2_fire_view
 PASS 핀 전 Trigger: 분사 안 됨 
@@ -155,4 +157,4 @@ PASS 연습으로 돌아가기 후 상태 초기화
 PASS 씬 전환 후 XR Origin 1개 
 PASS 씬 전환 후 EduGuide 1개 
 
-== 결과: PASS 135 / FAIL 0 / 오류 로그 0
+== 결과: PASS 136 / FAIL 0 / 오류 로그 0

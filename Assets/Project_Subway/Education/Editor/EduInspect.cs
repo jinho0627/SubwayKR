@@ -1,4 +1,4 @@
-// 개발 보조용 검사 도구: 열린 씬의 계층·컴포넌트·위치를 텍스트로 남긴다. 게임 동작과 무관.
+﻿// 개발 보조용 검사 도구: 열린 씬의 계층·컴포넌트·위치를 텍스트로 남긴다. 게임 동작과 무관.
 // 인자는 Temp/ClaudeBridge/arg.txt 에서 읽는다.
 using System.IO;
 using System.Linq;
@@ -88,5 +88,11 @@ namespace SubwayEdu.EditorTools
         }
 
         static string GetPath(Transform t) => t.parent ? GetPath(t.parent) + "/" + t.name : t.name;
-    }
+        public static string Ray()
+        {
+            var a = System.IO.File.ReadAllText("Temp/ClaudeBridge/arg.txt").Split('|');
+            UnityEngine.Vector3 V(string s) { var p = s.Split(','); return new UnityEngine.Vector3(float.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture)); }
+            UnityEngine.Physics.SyncTransforms();
+            return UnityEngine.Physics.Raycast(V(a[0]), V(a[1]), out var h, 50) ? $"hit {h.collider.name} at {h.point}" : "no hit";
+        }}
 }

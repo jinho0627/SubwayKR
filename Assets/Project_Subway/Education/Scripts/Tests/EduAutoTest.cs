@@ -246,6 +246,16 @@ namespace SubwayEdu.Tests
             yield return Release(h);
         }
 
+        IEnumerator OpenCabinetDoor(Hand h, EduConstrained door)
+        {
+            if (door.mode == EduConstrained.Mode.Slide)
+            {
+                yield return SlideOpen(h, door, door.max * .9f, "비상용품함 문");
+                Check("열림: 비상용품함 문 (옆으로 밀기)", door.Completed, $"value={door.Value:F2}");
+            }
+            else yield return OpenCover(h, door, "보관함 문", door.min < 0 ? door.min * .8f : door.max * .8f);
+        }
+
         IEnumerator SlideOpen(Hand h, EduConstrained leaf, float dist, string what)
         {
             yield return Grab(h, leaf, what);
@@ -382,7 +392,7 @@ namespace SubwayEdu.Tests
             var maskGrab = f.mask.GetComponent<XRGrabInteractable>();
             yield return Grab(R, maskGrab, "마스크 (보관함 문 닫힘)", false);
             var door = f.mask.GetComponent<EduLock>().requires;
-            yield return OpenCover(L, door, "보관함 문", door.min < 0 ? door.min * .8f : door.max * .8f);
+            yield return OpenCabinetDoor(L, door);
             yield return Grab(R, maskGrab, "마스크");
             yield return new WaitForSeconds(.3f); // 손에 붙는 동안 잠시 대기 (실제 사용에서도 마개를 잡기까지 시간이 걸림)
             Trigger(R, true); Trigger(R, false); yield return null;
@@ -400,7 +410,7 @@ namespace SubwayEdu.Tests
             yield return MoveBy(L, Vector3.down * .1f);
             Check("뒷마개 제거, 정화통은 남음", f.mask.backCap.Removed && f.mask.transform.Find("Canister"));
             yield return Release(L);
-            Look(new Vector3(20.7f, 1.2f, -.2f));
+            Look(new Vector3(20.7f, 1.2f, -9.0f));
             yield return Shot("practice_mask_caps");
             Trigger(R, true); Trigger(R, false); yield return null;
             Check("마스크 착용 (든 손 Trigger)", f.mask.Worn && f.mask.vision.Worn);
@@ -443,6 +453,7 @@ namespace SubwayEdu.Tests
             Check("챕터1 진행 관리자", f);
             if (!f) yield break;
             Check("텔레포트 없음", !FindAnyObjectByType<EduTeleport>());
+            Check("시작 시 손전등 꺼짐 (켜진 조명 없음)", FindObjectsByType<FlashlightTool>(FindObjectsSortMode.None).All(t => !t.On && t.GetComponentsInChildren<Light>(true).All(l => !l.enabled)));
             yield return Shot("ch1_start");
             // 안내 전에는 비상장치 막힘
             Place(new Vector3(13.9f, .02f, 2.54f), 90);
@@ -503,15 +514,15 @@ namespace SubwayEdu.Tests
             Place(new Vector3(13.3f, .02f, 14.6f), 0);
             var grab = f.extinguisher.GetComponent<XRGrabInteractable>();
             yield return Grab(R, grab, "소화기 본체");
-            Place(new Vector3(18.6f, .01f, -.2f), 90);
+            Place(new Vector3(18.6f, .01f, -7.3f), 90); // 비상용품함 조금 앞 (끝 벽에서 떨어진 곳에 소화기를 내려놓음)
             yield return new WaitForSeconds(.5f);
             Check("승강장 도착", f.platformZone.Visited);
             // 소화기를 내려놓고 마스크
             yield return Release(R);
             yield return new WaitForSeconds(.5f);
             var door = f.mask.GetComponent<EduLock>().requires;
-            Place(new Vector3(19.7f, .01f, -.2f), 90);
-            yield return OpenCover(L, door, "보관함 문", door.min < 0 ? door.min * .8f : door.max * .8f);
+            Place(new Vector3(19.65f, .01f, -8.8f), 90);
+            yield return OpenCabinetDoor(L, door);
             var maskGrab = f.mask.GetComponent<XRGrabInteractable>();
             yield return Grab(R, maskGrab, "마스크");
             yield return new WaitForSeconds(.3f); // 손에 붙는 동안 잠시 대기 (실제 사용에서도 마개를 잡기까지 시간이 걸림)
@@ -527,7 +538,9 @@ namespace SubwayEdu.Tests
             Check("마스크 착용", f.mask.Worn);
             // 소화기 다시 들고 진압
             var stand = new Vector3(17.3f, .01f, 9.0f);
-            Place(new Vector3(18.4f, .01f, .4f), 0);
+            var dropped = grab.transform.position; // 비상용품함 앞에 내려놓은 소화기
+            Write($"diag ext dropped={dropped} kin={grab.GetComponent<Rigidbody>().isKinematic} active={grab.gameObject.activeInHierarchy} enabled={grab.enabled}");
+            Place(new Vector3(dropped.x - .45f, .01f, dropped.z), 90);
             yield return Grab(R, grab, "내려놓은 소화기");
             Place(stand, 30);
             yield return new WaitForSeconds(.4f);

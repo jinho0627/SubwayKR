@@ -90,6 +90,7 @@ namespace SubwayEdu.EditorTools
             var intercom = BuildIntercom(kind);
             var ext = BuildExtinguisher();
             var (lampPanel, lamps) = BuildLampCabinet();
+            ImportScenarioProps(kind); // 시나리오 씬의 비상용품함(마스크 보관함)을 이 단계에서 가져와 그대로 사용
             var (mask, cabDoor) = BuildReliefCabinet(rig.vision);
 
             var platformZone = Zone("Zone_Platform", new Vector3(18f, 1.2f, 2.5f), new Vector3(5.2f, 2.6f, 23.8f), "");
@@ -113,7 +114,7 @@ namespace SubwayEdu.EditorTools
                     {
                         Anchor("Anchor_Platform_Door", new Vector3(16.3f, .01f, DoorZ), 90),
                         Anchor("Anchor_Platform_Lamp", new Vector3(19.5f, .01f, 4.6f), 90),
-                        Anchor("Anchor_Platform_Cabinet", new Vector3(19.6f, .01f, -.2f), 90),
+                        Anchor("Anchor_Platform_Cabinet", new Vector3(19.55f, .01f, CabinetZ - .15f), 90),
                     };
                     foreach (var a in platformAnchors) a.gameObject.SetActive(false);
                     var flow = new GameObject("PracticeFlow").AddComponent<PracticeFlow>();
@@ -155,7 +156,6 @@ namespace SubwayEdu.EditorTools
                 }
             }
 
-            ImportScenarioProps(kind);
             if (kind != Kind.Practice) ApplyBlackoutToImported();
             ReportOldScripts();
             EditorSceneManager.MarkSceneDirty(scene);
@@ -255,7 +255,9 @@ namespace SubwayEdu.EditorTools
         // ---------------- Scenarios 씬의 소품·효과 재사용 ----------------
         // 역사 비상설비(화재경보 발신기·비상용품함·AED·SOS 전화·바닥 유도등·안내 포스터)와
         // 반대쪽(-Z) 객차 끝 인터폰·소화기 수납 벽을 옮겨 오고, 기존 시나리오 스크립트는 떼어낸다.
+        public const float CabinetZ = -8.65f; // 끝 벽(z -9.41)에 붙임, 화재 안내 포스터(z -6.4)와 겹치지 않게
         static Transform imported;
+        static readonly Dictionary<Transform, (Vector3 axis, float min, float max)> propSlides = new Dictionary<Transform, (Vector3, float, float)>();
         static readonly string[] HideRulesMinusZ =
         {
             "polySurface1392|-12|-10|11|15", "polySurface1383|-12|-10|11|15",
@@ -295,6 +297,14 @@ namespace SubwayEdu.EditorTools
             int hidden = 0;
             foreach (var rule in HideRulesMinusZ)
                 foreach (var t in All().Where(t => t && t.root != imported && Match(rule, t)).ToArray()) { t.gameObject.SetActive(false); hidden++; }
+            // 원본 PropPart(시나리오에서 정한 문 이동 방향·거리)를 지우기 전에 기록
+            propSlides.Clear();
+            foreach (var mb in imported.GetComponentsInChildren<MonoBehaviour>(true).Where(m => m && m.GetType().Name == "PropPart"))
+            {
+                var so = new SerializedObject(mb);
+                if (so.FindProperty("kind").enumValueIndex != 2) continue; // Slide
+                propSlides[mb.transform] = (so.FindProperty("axis").vector3Value, so.FindProperty("min").floatValue, so.FindProperty("max").floatValue);
+            }
             // 가져온 -Z 소화기는 장식 (손잡이·핀 상호작용 없음, 제자리 고정)
             StripForeign(new[] { imported.gameObject }, "scenario props");
             foreach (var rb in imported.GetComponentsInChildren<Rigidbody>(true).ToArray()) Object.DestroyImmediate(rb);
@@ -666,25 +676,35 @@ namespace SubwayEdu.EditorTools
             return tool;
         }
 
+        // 분사 모양은 기존 Scenarios 소화기(SubwayVR.Scenarios.ExtinguisherTool.BuildSpray)와 같은 설정·재질(P_Powder)을 쓴다:
+        // 빠르게 뿜어져 나와 넓게 퍼지는 흰 분말 구름, 바닥·벽에 부딪히면 깔림
         static ParticleSystem Powder(Transform tip)
         {
             var g = new GameObject("Powder"); g.transform.SetParent(tip, false);
             var ps = g.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = ps.main; main.loop = true; main.playOnAwake = false; main.startLifetime = .7f; main.startSpeed = 6.5f;
-            main.startSize = new ParticleSystem.MinMaxCurve(.05f, .12f); main.startColor = new Color(1, 1, 1, .55f);
-            main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 220; main.gravityModifier = .25f;
-            var em = ps.emission; em.rateOverTime = 140;
-            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 7; sh.radius = .01f;
-            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, .4f, 1, 3.5f));
+            var main = ps.main; main.playOnAwake = false; main.loop = true; main.duration = 1;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(.55f, 1.0f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(6.5f, 9f);
+            main.startSize = new ParticleSystem.MinMaxCurve(.08f, .18f);
+            main.startColor = new Color(.97f, .96f, .92f, .55f);
+            main.gravityModifier = .12f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 1500;
+            var em = ps.emission; em.rateOverTime = 260;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 16 * .55f; sh.radius = .01f;
+            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, .4f, 1, 5.5f));
+            var vel = ps.limitVelocityOverLifetime; vel.enabled = true; vel.limit = 1.2f; vel.dampen = .12f;
             var col = ps.colorOverLifetime; col.enabled = true;
-            var grad = new Gradient(); grad.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(.95f, .95f, .9f), 1) }, new[] { new GradientAlphaKey(.7f, 0), new GradientAlphaKey(0, 1) });
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(.9f, .9f, .88f), 1) },
+                         new[] { new GradientAlphaKey(.7f, 0), new GradientAlphaKey(.35f, .5f), new GradientAlphaKey(0, 1) });
             col.color = grad;
+            var cl = ps.collision; cl.enabled = true; cl.type = ParticleSystemCollisionType.World; cl.quality = ParticleSystemCollisionQuality.Low;
+            cl.dampen = .6f; cl.bounce = .05f; cl.lifetimeLoss = .15f;
             var r = g.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Particle.mat");
-            var smoke = AssetDatabase.LoadAssetAtPath<Material>("Assets/Project_Subway/Scenarios/Materials/Smoke.mat");
-            if (smoke) r.sharedMaterial = smoke;
-            return ps;
+            r.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Project_Subway/Scenarios/Materials/P_Powder.mat")
+                               ?? AssetDatabase.GetBuiltinExtraResource<Material>("Default-Particle.mat");
+            r.sortingFudge = -2;            return ps;
         }
 
         static SprayTarget BuildSprayTarget()
@@ -743,6 +763,8 @@ namespace SubwayEdu.EditorTools
             var lamps = new List<FlashlightTool>();
             foreach (var lt in cab.Cast<Transform>().Where(x => x.name.StartsWith("Lamp_")).ToArray())
             {
+                // 원본 프리팹에 켜진 채 들어 있는 조명(Beam)·발광 렌즈는 끈다 → 손전등은 Trigger로만 켜짐
+                foreach (var ol in lt.GetComponentsInChildren<Light>(true).ToArray()) { Log($"lamp: removed prefab light {ol.name} (enabled={ol.enabled})"); Object.DestroyImmediate(ol.gameObject); }
                 var rb = Ensure<Rigidbody>(lt.gameObject); rb.isKinematic = true; rb.useGravity = false; rb.mass = .6f; rb.interpolation = RigidbodyInterpolation.Interpolate;
                 var att = new GameObject("EduGrip").transform; att.SetParent(lt, false);
                 att.position = lt.Find("GripAnchor").position;
@@ -769,26 +791,26 @@ namespace SubwayEdu.EditorTools
         // ---------------- 구호용품 보관함 + 실제 사용 마스크 ----------------
         static (EscapeMask, EduConstrained) BuildReliefCabinet(EduMaskVision vision)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CabinetPrefab);
-            var cab = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-            PrefabUtility.UnpackPrefabInstance(cab, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            cab.name = "ReliefCabinet (구호용품 보관함)";
-            cab.transform.SetParent(edu);
-            cab.transform.SetPositionAndRotation(new Vector3(20.765f, .005f, -.2f), Quaternion.Euler(0, -90, 0));
-            foreach (var p in cab.GetComponentsInChildren<Component>(true).Where(c => c && c.GetType().Name == "PropPart").ToArray()) Object.DestroyImmediate(p);
-
-            var upL = cab.transform.Find("SlidingDoor_Up_L");
-            var doorL = Constrained(upL, EduConstrained.Mode.Rotate, Vector3.up, -110, 0, -70, false, BoxFromRenderers(upL));
-            Info(doorL, "보관함 위 칸 오른쪽 문", "{hand} Grip으로 잡고 바깥쪽으로 당겨 열기", "", .2f);
-            var upR = cab.transform.Find("SlidingDoor_Up_R");
-            var doorR = Constrained(upR, EduConstrained.Mode.Rotate, Vector3.up, 0, 110, 70, false, BoxFromRenderers(upR));
-            doorR.useCustomPivot = true; doorR.pivotLocal = new Vector3(.57f, .99f, .41f);
-            Info(doorR, "보관함 위 칸 왼쪽 문", "{hand} Grip으로 잡고 바깥쪽으로 당겨 열기", "", .2f);
-            foreach (var n in new[] { "SlidingDoor_Low_L", "SlidingDoor_Low_R" }) BoxFromRenderers(cab.transform.Find(n));
+            // Scenarios 씬에 이미 놓여 있는 비상용품함(StationEmergencyProps/EmergencySuppliesCabinet)을 그대로 쓴다.
+            var cab = Need(imported.Find("StationEmergencyProps/EmergencySuppliesCabinet"), "scenario supplies cabinet").gameObject;
+            ClearStatic(cab);
+            // 사용자 요청: 승강장 오른쪽 끝(열차에서 내려 벽을 볼 때 오른쪽, -Z 끝)으로 옮김
+            var cp = cab.transform.position; cab.transform.position = new Vector3(cp.x, cp.y, CabinetZ);
+            Log($"supplies cabinet moved z {cp.z:F2} -> {CabinetZ:F2}");
+            EduConstrained SlideDoor(string n, string label)
+            {
+                var t = cab.transform.Find(n);
+                var (axis, mn, mx) = propSlides.TryGetValue(t, out var d) ? d : (Vector3.right, 0f, .55f);
+                var dc = Constrained(t, EduConstrained.Mode.Slide, axis, mn, mx, mx * .6f, false, BoxFromRenderers(t));
+                Info(dc, label, "{hand} Grip으로 문을 잡고 옆으로 밀어 열기", "", .2f);
+                return dc;
+            }
+            var doorL = SlideDoor("SlidingDoor_Up_L", "비상용품함 위 칸 문");
+            SlideDoor("SlidingDoor_Up_R", "비상용품함 위 칸 문");
+            Log($"supplies cabinet: slide data from scenario {propSlides.Count}");
             // 안이 보이는 유리문 (참고사진 01)
             var glass = EduMeshKit.Transparent("Edu_CabinetGlass", new Color(.85f, .93f, 1f, .10f), .95f);
             foreach (var g in cab.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "Glass")) g.sharedMaterial = glass;
-            // 문 'Frame' 메시는 통판이라 안이 안 보인다 → 테두리 4줄로 바꿔 유리 너머로 마스크가 보이게
             foreach (var fr in cab.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Frame" && r.transform.parent && r.transform.parent.name.StartsWith("SlidingDoor_Up")).ToArray())
             {
                 var mb0 = fr.GetComponent<MeshFilter>().sharedMesh.bounds;
@@ -805,7 +827,6 @@ namespace SubwayEdu.EditorTools
                 foreach (var p in parts) Object.DestroyImmediate(p.Item1);
                 fr.GetComponent<MeshFilter>().sharedMesh = EduMeshKit.Save(border, "ReliefCabinet_DoorBorder_" + (sz.x > sz.z ? "X" : "Z"));
             }
-
             var masks = cab.transform.Find("SmokeMasks");
             // 훈련용 마스크를 놓을 칸: 아래 줄 포장(1_x)의 바닥 ~ 위 줄 포장(0_x)의 바닥 사이
             float rowFloor = Bounds(masks.Find("SmokeMask_1_0")).min.y, rowTop = Bounds(masks.Find("SmokeMask_0_0")).min.y - .02f;
@@ -824,8 +845,10 @@ namespace SubwayEdu.EditorTools
             var maskPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EduMaskBuilder.PrefabPath);
             var mg = (GameObject)PrefabUtility.InstantiatePrefab(maskPrefab, scene);
             mg.transform.SetParent(cab.transform, false);
-            mg.transform.localPosition = new Vector3(-.30f, 1.2f, .20f);
-            mg.transform.localRotation = Quaternion.identity;
+            // 아래 줄 첫 두 포장 자리(위 칸 문 뒤)에 훈련용 마스크를 둔다
+            var slot = Bounds(masks.Find("SmokeMask_1_0")); slot.Encapsulate(Bounds(masks.Find("SmokeMask_1_1")));
+            mg.transform.position = slot.center;
+            mg.transform.rotation = cab.transform.rotation; // 창·정화통이 보관함 앞쪽(유리문)을 향하게
             // 칸 높이에 맞춰 크기·높이 조정 (보관함 선반을 뚫지 않게)
             var mb = Bounds(mg.transform);
             float fit = Mathf.Min(1f, (rowTop - rowFloor) / mb.size.y);
@@ -842,8 +865,9 @@ namespace SubwayEdu.EditorTools
             PrefabUtility.RecordPrefabInstancePropertyModifications(mask);
             PrefabUtility.RecordPrefabInstancePropertyModifications(mlock);
 
-            Label(cab.transform, "구호용품 보관함", new Vector3(0, 1.73f, .432f), 180, .82f, 44, new Color(.05f, .2f, .55f, 1f));
-            Label(cab.transform, "훈련용 마스크 (개봉된 상태)", new Vector3(-.30f, .93f, .44f), 180, .3f, 22);
+            var lbl = new GameObject("TrainingMaskLabelAnchor").transform; lbl.SetParent(cab.transform, false);
+            Label(cab.transform, "훈련용 마스크 (개봉된 상태)", cab.transform.InverseTransformPoint(new Vector3(slot.center.x, rowFloor - .07f, slot.center.z)) + new Vector3(0, 0, .44f - cab.transform.InverseTransformPoint(slot.center).z), 180, .3f, 22);
+            Object.DestroyImmediate(lbl.gameObject);
             return (mask, doorL);
         }
 

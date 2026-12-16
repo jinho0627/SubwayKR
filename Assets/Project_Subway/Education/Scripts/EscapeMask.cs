@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -19,6 +19,10 @@ namespace SubwayEdu
         public EduPullPart frontCap;
         public EduPullPart backCap;
         public EduMaskVision vision;
+        [Header("상태별 모습")]
+        [Tooltip("1) 들었을 때: 접힌 후드 + 마개 장착")] public GameObject heldVisual;
+        [Tooltip("2) 앞뒤 마개를 뺀 뒤 드러나는 흡입구·연결구")] public GameObject capsOffVisual;
+
         public UnityEvent onPickedUp = new UnityEvent();
         public UnityEvent onWorn = new UnityEvent();
 
@@ -52,6 +56,7 @@ namespace SubwayEdu
 
         void CapRemoved()
         {
+            if (capsOffVisual) capsOffVisual.SetActive(frontCap.Removed || backCap.Removed);
             if (CapsRemoved) EduGuide.Toast("앞뒤 마개를 모두 제거했습니다. 마스크를 든 손의 Trigger로 착용하세요.", 4f);
             else EduGuide.Toast($"{(frontCap.Removed ? "앞마개" : "뒷마개")} 제거. 나머지 {(frontCap.Removed ? "뒷마개" : "앞마개")}도 빼세요.", 3f);
         }
@@ -63,6 +68,8 @@ namespace SubwayEdu
             if (!CapsRemoved) { EduGuide.Toast("앞뒤 마개를 모두 제거하세요."); return; }
             Worn = true;
             if (grab.isSelected) grab.interactionManager.SelectExit(grab.interactorsSelecting[0], grab);
+
+
             gameObject.SetActive(false);
             if (vision) vision.Show(true);
             EduSound.PlayAt(EduSound.Click, transform.position);
