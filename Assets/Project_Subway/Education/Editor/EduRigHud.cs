@@ -171,7 +171,7 @@ namespace SubwayEdu.EditorTools
             return m;
         }
 
-        static Text MakeText(Transform parent, string name, Vector2 pos, Vector2 size, int fontSize, Color color, Color? back, FontStyle style = FontStyle.Normal, TextAnchor anchor = TextAnchor.MiddleCenter)
+        static TMPro.TextMeshProUGUI MakeText(Transform parent, string name, Vector2 pos, Vector2 size, int fontSize, Color color, Color? back, FontStyle style = FontStyle.Normal, TextAnchor anchor = TextAnchor.MiddleCenter)
         {
             Transform host = parent;
             if (back.HasValue)
@@ -182,15 +182,25 @@ namespace SubwayEdu.EditorTools
                 bg.GetComponent<Image>().color = back.Value;
                 host = bg.transform; pos = Vector2.zero;
             }
-            var g = new GameObject(name, typeof(RectTransform), typeof(Text));
+            var g = new GameObject(name, typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
             g.transform.SetParent(host, false);
             var rt = g.GetComponent<RectTransform>(); rt.anchoredPosition = pos; rt.sizeDelta = size - new Vector2(24, 8);
-            var t = g.GetComponent<Text>();
-            t.font = KFont; t.fontSize = fontSize; t.color = color; t.alignment = anchor; t.fontStyle = style;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
-            t.supportRichText = true; t.raycastTarget = false; t.text = "";
+            var t = g.GetComponent<TMPro.TextMeshProUGUI>();
+            t.font = EduFont.Get(); t.fontSharedMaterial = EduFont.Overlay(); // Noto Sans KR SDF (한글 선명)
+            t.fontSize = fontSize; t.color = color; t.alignment = Align(anchor);
+            t.fontStyle = style == FontStyle.Bold ? TMPro.FontStyles.Bold : TMPro.FontStyles.Normal;
+            t.textWrappingMode = TMPro.TextWrappingModes.Normal; t.overflowMode = TMPro.TextOverflowModes.Overflow;
+            t.richText = true; t.raycastTarget = false; t.text = "";
             return t;
         }
+
+        public static TMPro.TextAlignmentOptions Align(TextAnchor a) => a switch
+        {
+            TextAnchor.UpperLeft => TMPro.TextAlignmentOptions.TopLeft,
+            TextAnchor.UpperCenter => TMPro.TextAlignmentOptions.Top,
+            TextAnchor.MiddleLeft => TMPro.TextAlignmentOptions.Left,
+            _ => TMPro.TextAlignmentOptions.Center,
+        };
 
         public static Button MakeButton(Transform parent, string label, Vector2 pos, Vector2 size, UnityAction action)
         {
@@ -265,7 +275,7 @@ namespace SubwayEdu.EditorTools
             hud.guide = guide;
             // 안내 HUD는 벽·문·기둥에 가려지지 않게 항상 위에 그린다 (깊이 비교 끔)
             var overlay = HudOverlayMaterial();
-            foreach (var gr in canvasGo.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) gr.material = overlay;
+            foreach (var gr in canvasGo.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) if (!(gr is TMPro.TMP_Text)) gr.material = overlay;
             return hud;
         }
     }

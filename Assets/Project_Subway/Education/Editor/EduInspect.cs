@@ -152,5 +152,14 @@ namespace SubwayEdu.EditorTools
             if (ic) foreach (var x in ic.GetComponentsInChildren<UnityEngine.Transform>(true)) sb.AppendLine($"IC {x.name} parent={x.parent.name} pos={x.position.ToString("F3")}");
             System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", sb.ToString());
             return "ok";
+        }    public static string FontDiag()
+        {
+            var fa = EduFont.Get();
+            var g = new UnityEngine.GameObject("tmp_test", typeof(UnityEngine.RectTransform), typeof(TMPro.TextMeshProUGUI));
+            var t = g.GetComponent<TMPro.TextMeshProUGUI>();
+            string r = $"fa={(fa ? fa.name : "null")} atlasTex={(fa && fa.atlasTextures != null ? fa.atlasTextures.Length : -1)} tex0={(fa && fa.atlasTextures != null && fa.atlasTextures.Length > 0 && fa.atlasTextures[0] ? "ok" : "null")} mat={(fa && fa.material ? fa.material.shader.name : "null")} t={(t ? "ok" : "null")} src={(fa ? (fa.sourceFontFile ? "ok" : "null") : "-")} chars={(fa ? fa.characterTable.Count : 0)}";
+            UnityEngine.Object.DestroyImmediate(g);
+            System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", r);
+            return "ok";
         }}
 }

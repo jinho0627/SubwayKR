@@ -18,16 +18,16 @@ namespace SubwayEdu
         [Header("UI 참조 (빌더가 연결)")]
         public Transform head;              // XR 카메라
         public Transform followRoot;        // 머리를 따라오는 Canvas 루트
-        public Text situationText;
-        public Text objectiveText;
-        public Text hintText;
-        public Text toastText;
-        public Text subtitleText;
-        public Text checklistText;
+        public TMPro.TMP_Text situationText;
+        public TMPro.TMP_Text objectiveText;
+        public TMPro.TMP_Text hintText;
+        public TMPro.TMP_Text toastText;
+        public TMPro.TMP_Text subtitleText;
+        public TMPro.TMP_Text checklistText;
         public GameObject checklistPanel;
         public GameObject resultPanel;
-        public Text resultTitle;
-        public Text resultBody;
+        public TMPro.TMP_Text resultTitle;
+        public TMPro.TMP_Text resultBody;
 
         [Header("따라오기")]
         public float distance = 1.6f;
@@ -47,7 +47,7 @@ namespace SubwayEdu
         readonly Queue<(string, float)> subtitleQueue = new Queue<(string, float)>();
         Coroutine subtitleRoutine;
 
-        Text[] texts; Image[] backs;
+        TMPro.TMP_Text[] texts; Image[] backs;
 
         void Awake()
         {

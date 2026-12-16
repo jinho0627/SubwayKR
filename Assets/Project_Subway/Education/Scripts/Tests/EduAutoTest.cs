@@ -89,7 +89,7 @@ namespace SubwayEdu.Tests
 
         IEnumerator Click(string labelStart)
         {
-            var b = FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(x => x.GetComponentInChildren<Text>().text.StartsWith(labelStart));
+            var b = FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(x => x.GetComponentInChildren<TMPro.TMP_Text>().text.StartsWith(labelStart));
             Check("버튼 찾기/활성: " + labelStart, b && b.interactable && b.gameObject.activeInHierarchy);
             if (b) b.onClick.Invoke();
             yield return null;

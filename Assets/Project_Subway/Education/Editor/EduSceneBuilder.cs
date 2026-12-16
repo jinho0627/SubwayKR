@@ -751,11 +751,12 @@ namespace SubwayEdu.EditorTools
             img.transform.SetParent(g.transform, false);
             img.GetComponent<RectTransform>().sizeDelta = rt.sizeDelta;
             img.GetComponent<UnityEngine.UI.Image>().color = bg ?? new Color(0, 0, 0, .7f);
-            var tg = new GameObject("Text", typeof(RectTransform), typeof(UnityEngine.UI.Text));
+            var tg = new GameObject("Text", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
             tg.transform.SetParent(g.transform, false);
             tg.GetComponent<RectTransform>().sizeDelta = rt.sizeDelta - new Vector2(16, 8);
-            var t = tg.GetComponent<UnityEngine.UI.Text>();
-            t.font = EduRigHud.KFont; t.fontSize = size >= 30 ? 40 : 32; t.alignment = TextAnchor.MiddleCenter; t.color = Color.white; t.text = text; t.raycastTarget = false;
+            var t = tg.GetComponent<TMPro.TextMeshProUGUI>();
+            t.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            t.font = EduFont.Get(); t.fontSize = size >= 30 ? 40 : 32; t.alignment = TMPro.TextAlignmentOptions.Center; t.color = Color.white; t.text = text; t.raycastTarget = false;
         }
 
         // ---------------- 비상조명등함 + 손전등 ----------------
