@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
@@ -64,6 +64,17 @@ namespace SubwayEdu
             if (tryTeleport && teleportRay && teleportRay.TryGetCurrent3DRaycastHit(out var hit))
             {
                 var anchor = hit.collider.GetComponentInParent<TeleportationAnchor>();
+                // 표식 바로 옆 바닥을 가리켜도 가장 가까운 표식(0.8m 이내)으로 이동
+                if (!anchor)
+                {
+                    float best = .8f;
+                    foreach (var a in FindObjectsByType<TeleportationAnchor>(FindObjectsSortMode.None))
+                    {
+                        if (!a.isActiveAndEnabled) continue;
+                        var d = Vector3.ProjectOnPlane(a.transform.position - hit.point, Vector3.up).magnitude;
+                        if (d < best) { best = d; anchor = a; }
+                    }
+                }
                 if (anchor && anchor.isActiveAndEnabled) TeleportTo(anchor);
                 else EduGuide.Toast("빛나는 바닥 표식을 가리킨 채 X를 놓으세요.");
             }
@@ -83,6 +94,7 @@ namespace SubwayEdu
                 destinationRotation = t.rotation,
                 matchOrientation = MatchOrientation.TargetUpAndForward,
             });
+            var p = provider ? provider.GetComponentInParent<EduPitch>() : null; if (p) p.Level();
             TeleportCount++;
             onTeleported?.Invoke();
         }

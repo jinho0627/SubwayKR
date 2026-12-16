@@ -49,6 +49,7 @@ namespace SubwayEdu.Tests
         {
             Write("mode " + mode);
             yield return new WaitForSeconds(1f);
+            if (mode == "pipe") { yield return Pipe(); }
             if (mode == "all" || mode == "practice") { yield return Practice(); }
             if (mode == "all") { yield return Click("훈련 시작"); yield return WaitScene("Chapter01_Blackout"); }
             if (mode == "all" || mode == "ch1") { yield return Chapter1(); }
@@ -321,6 +322,30 @@ namespace SubwayEdu.Tests
         }
 
         // ---------------- 연습 ----------------
+        // 실제 입력 경로 시험: SelectEnter를 직접 부르지 않고, 손을 옮긴 뒤 '버튼이 눌린 상태'만 넣어
+        // 근거리 탐지(캐스터) → 필터 → 선택까지 XRI가 스스로 처리하는지 본다.
+        IEnumerator Pipe()
+        {
+            yield return new WaitForSeconds(1f);
+            var targets = FindObjectsByType<XRBaseInteractable>(FindObjectsSortMode.None).Where(x => x.GetComponent<EduInfo>() && x.isActiveAndEnabled).Take(6).ToArray();
+            foreach (var it in targets)
+            {
+                var h = R;
+                var head = Camera.main.transform.position;
+                PlaceHand(h, Near(it, head) + (head - Near(it, head)).normalized * .03f);
+                yield return null; yield return null; yield return null;
+                var hov = string.Join(",", h.nf.interactablesHovered.Select(x => ((Component)x).name));
+                var vt = new List<IXRInteractable>(); h.nf.GetValidTargets(vt);
+                h.nf.selectInput.inputSourceMode = UnityEngine.XR.Interaction.Toolkit.Inputs.Readers.XRInputButtonReader.InputSourceMode.ManualValue;
+                h.nf.selectInput.QueueManualState(true, 1f);
+                yield return null; yield return null; yield return null;
+                bool held = it.isSelected;
+                Write($"pipe {it.name}: valid=[{string.Join(",", vt.Select(x => ((Component)x).name))}] hover=[{hov}] selected={held} by={string.Join(",", h.nf.interactablesSelected.Select(x => ((Component)x).name))} handPos={h.nf.transform.position} caster={h.nf.nearInteractionCaster}");
+                h.nf.selectInput.QueueManualState(false, 0f);
+                yield return null; yield return null;
+            }
+        }
+
         IEnumerator Practice()
         {
             var f = FindAnyObjectByType<PracticeFlow>();

@@ -94,6 +94,10 @@ namespace SubwayEdu.EditorTools
                 rig.teleportRay.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.Unused;
                 rig.teleportRay.activateInput.inputSourceMode = XRInputButtonReader.InputSourceMode.Unused;
                 rig.teleportRay.enableUIInteraction = false;
+                // 열차 안 천장에 포물선이 막히지 않도록 직선 레이 (최대 15m)
+                rig.teleportRay.lineType = XRRayInteractor.LineType.StraightLine;
+                rig.teleportRay.maxRaycastDistance = 15f;
+                rig.teleportRay.raycastTriggerInteraction = QueryTriggerInteraction.Collide;
                 if (!teleport) { Object.DestroyImmediate(leftTp.gameObject); rig.teleportRay = null; }
             }
 
@@ -103,6 +107,9 @@ namespace SubwayEdu.EditorTools
             turn.enableTurnLeftRight = true;
             turn.enableTurnAround = false;
             turn.leftHandTurnInput.inputSourceMode = XRInputValueReader.InputSourceMode.Unused;
+            // 오른쪽 스틱 위·아래: 시야 위·아래 (사용자 요청), 스틱 누르면 수평 복귀
+            var pitch = go.AddComponent<EduPitch>(); pitch.turn = turn; pitch.speed = turnSpeed;
+            go.AddComponent<EduInputProbe>(); // 실기기 점검 기록 (Editor.log)
             // 이동: 왼쪽 스틱, 머리 기준
             var move = go.GetComponentInChildren<ContinuousMoveProvider>(true);
             move.moveSpeed = 1.6f;

@@ -103,5 +103,41 @@ namespace SubwayEdu.EditorTools
             UnityEditor.PrefabUtility.SaveAsPrefabAsset(g, dst);
             UnityEditor.PrefabUtility.UnloadPrefabContents(g);
             return dst;
+        }    public static string RigDiag()
+        {
+            var sb = new System.Text.StringBuilder();
+            void C<T>() where T : UnityEngine.Object { var a = UnityEngine.Object.FindObjectsByType(typeof(T), UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None); sb.AppendLine($"{typeof(T).Name}: {a.Length} " + string.Join(", ", System.Linq.Enumerable.Select(a, x => (x as UnityEngine.Component)?.gameObject.name))); }
+            C<UnityEngine.XR.Interaction.Toolkit.XRInteractionManager>();
+            C<UnityEngine.EventSystems.EventSystem>();
+            C<UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule>();
+            C<UnityEngine.XR.Interaction.Toolkit.Inputs.InputActionManager>();
+            C<UnityEngine.XR.Interaction.Toolkit.Inputs.XRInputModalityManager>();
+            foreach (var iam in UnityEngine.Object.FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Inputs.InputActionManager>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+                sb.AppendLine($"IAM enabled={iam.enabled} assets={iam.actionAssets.Count} {string.Join(",", System.Linq.Enumerable.Select(iam.actionAssets, a => a ? a.name : "null"))}");
+            foreach (var nf in UnityEngine.Object.FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Interactors.NearFarInteractor>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+            {
+                sb.AppendLine($"NF {nf.transform.parent.name}/{nf.name} active={nf.gameObject.activeInHierarchy} enabled={nf.enabled} mgr={(nf.interactionManager ? nf.interactionManager.name : "null")} layers={nf.interactionLayers.value} near={nf.enableNearCasting} far={nf.enableFarCasting}");
+                sb.AppendLine($"   select mode={nf.selectInput.inputSourceMode} action={nf.selectInput.inputActionPerformed?.name}/{nf.selectInput.inputActionReferencePerformed?.name}  activate mode={nf.activateInput.inputSourceMode} ref={nf.activateInput.inputActionReferencePerformed?.name}");
+                var nc = nf.nearInteractionCaster as UnityEngine.Component; var fc = nf.farInteractionCaster as UnityEngine.Component;
+                sb.AppendLine($"   nearCaster={(nc ? nc.GetType().Name + "@" + nc.name : "null")} farCaster={(fc ? fc.GetType().Name + "@" + fc.name : "null")}");
+                foreach (var cc in nf.GetComponentsInChildren<UnityEngine.Component>(true)) if (cc && cc.GetType().Name.Contains("Caster")) { var so = new UnityEditor.SerializedObject(cc); var p = so.FindProperty("m_PhysicsLayerMask"); var tm = so.FindProperty("m_PhysicsTriggerInteraction"); sb.AppendLine($"   caster {cc.GetType().Name} mask={(p != null ? p.intValue : -999)} trig={(tm != null ? tm.enumValueIndex : -1)} enabled={(cc as UnityEngine.Behaviour)?.enabled}"); }
+            }
+            var ints = UnityEngine.Object.FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None);
+            sb.AppendLine($"interactables {ints.Length}; layers: " + string.Join(",", System.Linq.Enumerable.Distinct(System.Linq.Enumerable.Select(ints, x => x.interactionLayers.value))) + " ; mgrs: " + string.Join(",", System.Linq.Enumerable.Distinct(System.Linq.Enumerable.Select(ints, x => x.interactionManager ? x.interactionManager.name : "null"))));
+            sb.AppendLine("collider layers: " + string.Join(",", System.Linq.Enumerable.Distinct(System.Linq.Enumerable.SelectMany(ints, x => System.Linq.Enumerable.Select(x.colliders, c => c ? UnityEngine.LayerMask.LayerToName(c.gameObject.layer) + (c.isTrigger ? "(T)" : "") : "null")))));
+            System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", sb.ToString());
+            return "ok";
+        }    public static string TpdDiag()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var t in UnityEngine.Object.FindObjectsByType<UnityEngine.InputSystem.XR.TrackedPoseDriver>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+            {
+                string B(UnityEngine.InputSystem.InputActionProperty p) => p.reference ? p.reference.name : (p.action != null ? p.action.name + ":" + string.Join(";", System.Linq.Enumerable.Select(p.action.bindings, b => b.path)) : "none");
+                sb.AppendLine($"TPD {t.gameObject.name} active={t.gameObject.activeInHierarchy} enabled={t.enabled} type={t.trackingType} pos={B(t.positionInput)} rot={B(t.rotationInput)} state={B(t.trackingStateInput)} ignoreState={t.ignoreTrackingState}");
+            }
+            foreach (var m in UnityEngine.Object.FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Inputs.XRInputModalityManager>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+                sb.AppendLine($"Modality L={(m.leftController ? m.leftController.name + ":" + m.leftController.activeSelf : "null")} R={(m.rightController ? m.rightController.name + ":" + m.rightController.activeSelf : "null")} LH={(m.leftHand ? m.leftHand.name : "null")} RH={(m.rightHand ? m.rightHand.name : "null")}");
+            System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", sb.ToString());
+            return "ok";
         }}
 }
