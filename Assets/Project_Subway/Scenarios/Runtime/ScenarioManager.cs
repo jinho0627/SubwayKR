@@ -48,6 +48,9 @@ namespace SubwayVR.Scenarios
         readonly List<(Light light, float baseIntensity, bool emergency)> envLights = new List<(Light, float, bool)>();
         readonly HashSet<int> done = new HashSet<int>();
         ScenarioHUD hud;
+        public ScenarioHUD Hud => hud;
+        ScenarioFader fader;
+        bool switching;
         ScenarioAudio audioFx;
         float crouchTimer;
         bool powerFailed;
@@ -61,6 +64,7 @@ namespace SubwayVR.Scenarios
 
         void OnDestroy()
         {
+            Time.timeScale = 1;
             if (Instance == this) Instance = null;
             ScenarioEvents.OnEvent -= OnScenarioEvent;
         }
@@ -68,9 +72,17 @@ namespace SubwayVR.Scenarios
         IEnumerator Start()
         {
             ScenarioEvents.OnEvent += OnScenarioEvent;
+            // 환경이 다 올라올 때까지 화면을 가리고 물리를 멈춘다 (씬 전환 때 떨어지는 현상 방지)
+            fader = ScenarioFader.Create();
+            Time.timeScale = 0;
             yield return LoadEnvironment();
             yield return null;
             PrepareEnvironment();
+            Physics.SyncTransforms();
+            float settle = Time.realtimeSinceStartup + .5f;
+            while (Time.realtimeSinceStartup < settle) yield return null;
+            Time.timeScale = 1;
+            fader.FadeTo(0, .8f);
             if (desktopFallback) DesktopFallbackController.InstallIfNeeded();
             hud = ScenarioHUD.Create(this);
             audioFx = ScenarioAudio.Create(transform);
@@ -119,6 +131,23 @@ namespace SubwayVR.Scenarios
             if (definition && definition.hideInEnvironment != null)
                 foreach (var rule in definition.hideInEnvironment)
                     HideRule(rule, own);
+            RebindInteractables(own);
+        }
+
+        /// <summary>
+        /// 시나리오 씬의 소화기·인터폰은 환경(VR 리그)보다 먼저 깨어나 다른 XRInteractionManager 에 등록될 수 있다.
+        /// 매니저가 다르면 손이 잡지 못하므로 VR 리그 인터랙터가 쓰는 매니저로 옮긴다.
+        /// </summary>
+        static void RebindInteractables(Scene own)
+        {
+            var hand = FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Interactors.XRBaseInteractor>(FindObjectsSortMode.None)
+                .FirstOrDefault(i => i.interactionManager && i.gameObject.scene != own);
+            var target = hand ? hand.interactionManager : null;
+            if (!target) return;
+            int n = 0;
+            foreach (var it in FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (it.gameObject.scene == own && it.interactionManager != target) { it.interactionManager = target; n++; }
+            if (n > 0) Debug.Log($"[SubwayVR] 시나리오 상호작용 {n}개를 VR 리그 매니저({target.name})에 연결");
         }
 
         static void HideRule(string rule, Scene own)
@@ -310,8 +339,23 @@ namespace SubwayVR.Scenarios
             LoadScenario((i + 1) % scenarioScenes.Length);
         }
 
-        static void LoadScenarioScene(string path)
+        void LoadScenarioScene(string path)
         {
+            if (switching) return;
+            switching = true;
+            StartCoroutine(SwitchScene(path));
+        }
+
+        IEnumerator SwitchScene(string path)
+        {
+            if (audioFx) audioFx.StopAlarm();
+            if (fader)
+            {
+                fader.FadeTo(1, .35f);
+                float until = Time.realtimeSinceStartup + .4f;
+                while (Time.realtimeSinceStartup < until) yield return null;
+            }
+            Time.timeScale = 0;
 #if UNITY_EDITOR
             UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
 #else

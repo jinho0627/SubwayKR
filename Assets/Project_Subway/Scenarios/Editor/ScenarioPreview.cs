@@ -29,6 +29,8 @@ namespace SubwayVR.Scenarios.EditorTools
             Shoot(sb, "Scenario_02_SmallFire", new[]
             {
                 ("S2_Fire", new V(13.2f, 1.4f, 7.5f), new V(12.5f, .5f, 12.2f), 65f),
+                ("S2_CarEnd_Front", new V(13.27f, 1.5f, 12.5f), new V(13.27f, 1.0f, 15.85f), 70f),
+                ("S2_CarEnd_Rear", new V(13.27f, 1.4f, -7.8f), new V(13.0f, .9f, -10.8f), 70f),
             }, 10);
             Shoot(sb, "Scenario_03_LargeFire_Tunnel", new[]
             {
@@ -37,9 +39,18 @@ namespace SubwayVR.Scenarios.EditorTools
                 ("S3_Gate", new V(17.5f, 1.55f, 9f), new V(15.8f, 1.2f, 14.6f), 66f),
                 ("S3_Stairs", new V(15.8f, 1.5f, 14.0f), new V(15.8f, -.6f, 19f), 72f),
                 ("S3_Walkway", new V(15.8f, .55f, 24f), new V(15.9f, .1f, 40f), 70f),
-                ("S3_Door", new V(15.7f, .5f, 55f), new V(16.4f, .0f, 62f), 70f),
-                ("S3_SafeRoom", new V(23f, .6f, 62f), new V(28.4f, .5f, 62f), 75f),
+                ("S3_Door", new V(15.7f, .5f, 33f), new V(16.4f, .0f, 40f), 70f),
+                ("S3_SafeRoom", new V(23f, .6f, 40f), new V(28.4f, .5f, 40f), 75f),
             }, 25);
+            return sb.ToString();
+        }
+
+        /// <summary>개발용: 시나리오 씬 하나에서 한 장 찍기.</summary>
+        public static string ShootOne(string scenario, string name, V pos, V look, float fov = 70)
+        {
+            var sb = new StringBuilder();
+            Directory.CreateDirectory(Out);
+            Shoot(sb, scenario, new[] { (name, pos, look, fov) }, 5);
             return sb.ToString();
         }
 
@@ -70,9 +81,9 @@ namespace SubwayVR.Scenarios.EditorTools
                     RenderSettings.fogDensity = Mathf.Lerp(d.baseFogDensity, d.crouchedFogDensity, .6f);
                     RenderSettings.fogColor = d.fogColor;
                 }
-                // 숨김 규칙 미리 적용 (닫을 때 되돌림)
-                var hidden = new System.Collections.Generic.List<GameObject>();
-                if (envOpened && d && d.hideInEnvironment != null)
+                // 숨김 규칙 미리 적용 (닫을 때 되돌림). 사용자가 열어 둔 환경 씬을 더럽히지 않도록 렌더러만 잠시 끈다
+                var hidden = new System.Collections.Generic.List<Renderer>();
+                if (d && d.hideInEnvironment != null)
                     foreach (var rule in d.hideInEnvironment)
                     {
                         var p = rule.Split('|');
@@ -82,7 +93,9 @@ namespace SubwayVR.Scenarios.EditorTools
                             if (t.gameObject.scene == scn || t.name != p[0] || !t.gameObject.activeSelf) continue;
                             var r = t.GetComponent<Renderer>();
                             float z = r ? r.bounds.center.z : t.position.z;
-                            if (z >= minZ && z <= maxZ) { t.gameObject.SetActive(false); hidden.Add(t.gameObject); }
+                            if (z >= minZ && z <= maxZ)
+                                foreach (var hr in t.GetComponentsInChildren<Renderer>())
+                                    if (!hr.forceRenderingOff) { hr.forceRenderingOff = true; hidden.Add(hr); }
                         }
                     }
                 foreach (var ps in scn.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ParticleSystem>(true)))
@@ -124,7 +137,7 @@ namespace SubwayVR.Scenarios.EditorTools
                     }
                 }
                 ShaderUtil.allowAsyncCompilation = asyncBefore;
-                foreach (var g in hidden) if (g) g.SetActive(true);
+                foreach (var hr in hidden) if (hr) hr.forceRenderingOff = false;
             }
             catch (Exception e) { sb.AppendLine("오류 " + e); }
             finally

@@ -82,6 +82,13 @@ namespace SubwayVR.Scenarios
             return i;
         }
 
+        /// <summary>화자 이름을 붙인 자막 (예: 기관사, 소화기 안내).</summary>
+        public void ShowSubtitle(string speaker, string line, float seconds)
+        {
+            subtitle.text = "<b>[" + speaker + "]</b> " + line;
+            subtitleUntil = Time.time + seconds;
+        }
+
         public void ShowAnnouncement(string line, float seconds)
         {
             subtitle.text = "<b>[안내방송]</b> " + line;

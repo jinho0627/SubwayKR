@@ -15,6 +15,10 @@ namespace SubwayVR.Scenarios
         public float eyeHeight = 1.6f, crouchEye = .9f, speed = 1.6f, runSpeed = 3.2f, lookSpeed = .12f;
         float yaw, pitch, eye;
         float floorY;
+        /// <summary>PC 테스트 이동이 켜져 있는지 (소화기·인터폰 키보드 조작용).</summary>
+        public static bool Active { get; private set; }
+        void OnEnable() => Active = true;
+        void OnDisable() => Active = false;
 
         public static void InstallIfNeeded()
         {

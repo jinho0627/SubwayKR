@@ -17,8 +17,8 @@ namespace SubwayVR.Scenarios.EditorTools
         public const float TB = F - 1.259f;       // 도상(선로 바닥) 윗면
         public const float WY = TB + .25f;        // 측면 대피로 윗면
         public const float GateZ = Center + 12.02f; // 승강장 끝벽 z
-        public const float Z1 = 35.2f, Z2 = 84f;  // 연장 터널 구간
-        public const float DoorZ = 62f;           // 연결통로(비상구) 위치
+        public const float Z1 = 35.2f, Z2 = 58f;  // 연장 터널 구간
+        public const float DoorZ = 40f;           // 연결통로(비상구) 위치
         public const float WallX = X0 + 3.09f;    // 오른쪽(승강장 쪽) 터널 벽
         public const float WalkMinX = 15.36f, WalkMaxX = 16.22f;
         const float RoomMinX = 22.4f, RoomMaxX = 28.4f;

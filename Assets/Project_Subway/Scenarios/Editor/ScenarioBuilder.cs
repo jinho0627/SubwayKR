@@ -24,6 +24,7 @@ namespace SubwayVR.Scenarios.EditorTools
         /// <summary>VR 리그·탈출 흐름이 들어간 씬이 있으면 그것을, 없으면 환경 씬을 공통 베이스로 쓴다.</summary>
         public static string EnvScene => File.Exists(EscapeScene) ? EscapeScene : RevisionScene;
         static readonly StringBuilder log = new StringBuilder();
+        const string WorkScene = R + "__ScenarioBuildWork.unity";
 
         [MenuItem("Tools/SubwayVR/Scenarios/Build all (prefabs + scenes)")]
         public static string BuildAll()
@@ -31,14 +32,32 @@ namespace SubwayVR.Scenarios.EditorTools
             log.Clear();
             if (EditorApplication.isPlaying) return "플레이 중에는 실행할 수 없습니다";
             var active = SceneManager.GetActiveScene();
+            string activePath = active.path;
             Scene work = default;
+            var reopen = new System.Collections.Generic.List<string>();
             try
             {
+                // 다시 만들 시나리오 씬이 에디터에 열려 있으면 저장이 실패하므로 잠시 닫았다가 끝나고 다시 연다
+                var targets = new[] { "Scenario_01_Smoke", "Scenario_02_SmallFire", "Scenario_03_LargeFire_Tunnel" }.Select(n => R + "Scenes/" + n + ".unity").ToArray();
+                foreach (var t in targets)
+                {
+                    var open = SceneManager.GetSceneByPath(t);
+                    if (open.IsValid() && open.isDirty) return "저장 안 된 변경이 있는 시나리오 씬이 열려 있어 중단: " + t;
+                }
                 Log("프롭: " + SubwayVR.Props.EditorTools.PropsBuilder.BuildAll());
                 ScenarioAssets.EnsureFolders();
                 // 임시 작업 씬 (사용자가 열어 둔 씬을 더럽히지 않기 위해)
                 work = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                // 제목 없는 씬이 둘 이상이면 새 씬을 못 만들므로 작업 씬은 임시 파일로 저장해 둔다
+                EditorSceneManager.SaveScene(work, WorkScene);
                 SceneManager.SetActiveScene(work);
+                foreach (var t in targets)
+                {
+                    var open = SceneManager.GetSceneByPath(t);
+                    if (!open.IsValid() || !open.isLoaded) continue;
+                    reopen.Add(t);
+                    EditorSceneManager.CloseScene(open, true);
+                }
 
                 ScenarioVfxBuilder.Materials();
                 var fireSmall = ScenarioVfxBuilder.SavePrefab(ScenarioVfxBuilder.Fire("Fire_Small", 1, false), "Fire_Small");
@@ -47,6 +66,7 @@ namespace SubwayVR.Scenarios.EditorTools
                 var gate = ScenarioVfxBuilder.SavePrefab(PlatformEndGate(), "PlatformEndGate");
                 var detour = ScenarioVfxBuilder.SavePrefab(DetourBoard(), "DetourBoard");
                 var tunnel = ScenarioVfxBuilder.SavePrefab(Tunnel(), "TunnelEscapeRoute");
+                ScenarioTrainEquipment.BuildPrefabs();
                 Log("프리팹 생성 완료");
 
                 var d1 = DefSmoke();
@@ -54,9 +74,6 @@ namespace SubwayVR.Scenarios.EditorTools
                 var d3 = DefLargeFire();
                 AssetDatabase.SaveAssets();
 
-                SceneManager.SetActiveScene(active.IsValid() ? active : work);
-                EditorSceneManager.CloseScene(work, true);
-                work = default;
 
                 // --- 씬 1: 연기 ---
                 MakeScene("Scenario_01_Smoke", d1, ScenarioEvents.ReachedExit, root =>
@@ -101,7 +118,7 @@ namespace SubwayVR.Scenarios.EditorTools
                     Smoke(h, "Smoke_Platform", new V(17.9f, F + 1.8f, Center), new V(5.9f, 3.5f, 24), 3, 1);
                     Smoke(h, "Smoke_Stair", new V(24.5f, F + 2.6f, Center), new V(7, 4.5f, 3.4f), 0, 1);
                     Smoke(h, "Haze_TunnelNear", new V(X0 + .5f, F + .8f, 25), new V(6, 4.4f, 20), 10, .4f, true);
-                    Smoke(h, "Haze_TunnelFar", new V(X0 + .5f, F + .8f, 48), new V(6, 4.4f, 26), 25, .22f, true);
+                    Smoke(h, "Haze_TunnelFar", new V(X0 + .5f, F + .8f, 46), new V(6, 4.4f, 22), 25, .22f, true);
 
                     var route = Group(root, "EscapeRoute");
                     Place(gate, route, V.zero);
@@ -111,7 +128,7 @@ namespace SubwayVR.Scenarios.EditorTools
                     CommonZones(root);
                     Zone(root, "Zone_Gate", "platform_end_gate", new V(15.8f, F + 1.2f, 13.6f), new V(1.8f, 2.6f, 1.8f));
                     Zone(root, "Zone_Track", ScenarioEvents.ReachedTrack, new V(15.8f, WY + 1.1f, 18.5f), new V(1.8f, 2.6f, 2));
-                    Zone(root, "Zone_TunnelMid", "tunnel_follow_signs", new V(15.8f, WY + 1.1f, 44), new V(1.8f, 2.6f, 3));
+                    Zone(root, "Zone_TunnelMid", "tunnel_follow_signs", new V(15.8f, WY + 1.1f, 28), new V(1.8f, 2.6f, 3));
                 });
 
                 AddToBuildSettings(EnvScene, R + "Scenes/Scenario_01_Smoke.unity", R + "Scenes/Scenario_02_SmallFire.unity", R + "Scenes/Scenario_03_LargeFire_Tunnel.unity");
@@ -125,11 +142,18 @@ namespace SubwayVR.Scenarios.EditorTools
             }
             finally
             {
-                if (work.IsValid() && work.isLoaded)
+                foreach (var t in reopen)
+                    if (File.Exists(t)) EditorSceneManager.OpenScene(t, OpenSceneMode.Additive);
+                var back = string.IsNullOrEmpty(activePath) ? default : SceneManager.GetSceneByPath(activePath);
+                if (back.IsValid() && back.isLoaded) SceneManager.SetActiveScene(back);
+                if (work.IsValid() && work.isLoaded && SceneManager.sceneCount > 1)
                 {
-                    if (active.IsValid()) SceneManager.SetActiveScene(active);
+                    if (SceneManager.GetActiveScene() == work)
+                        for (int i = 0; i < SceneManager.sceneCount; i++)
+                            if (SceneManager.GetSceneAt(i) != work && SceneManager.GetSceneAt(i).isLoaded) { SceneManager.SetActiveScene(SceneManager.GetSceneAt(i)); break; }
                     EditorSceneManager.CloseScene(work, true);
                 }
+                if (File.Exists(WorkScene)) AssetDatabase.DeleteAsset(WorkScene);
             }
             File.WriteAllText("Temp/ScenarioBuild.txt", log.ToString());
             return log.ToString();
@@ -199,6 +223,7 @@ namespace SubwayVR.Scenarios.EditorTools
                 mgr.successEvent = successEvent;
                 mgrGo.AddComponent<ScenarioAudio>();
                 fill(root);
+                ScenarioTrainEquipment.Place(root);
                 var props = AssetDatabase.LoadAssetAtPath<GameObject>(SubwayVR.Props.EditorTools.PropsBuilder.LayoutPrefab);
                 if (props) PrefabUtility.InstantiatePrefab(props, root);
                 if (!EditorSceneManager.SaveScene(s, path)) throw new Exception("씬 저장 실패 " + path);
@@ -263,10 +288,11 @@ namespace SubwayVR.Scenarios.EditorTools
                 "출입문 옆 비상개폐장치를 이용해 문을 열고, 승강장 유도등을 따라 대피해 주십시오.",
             };
             d.announcementInterval = 10;
-            d.hideInEnvironment = new string[0];
+            d.hideInEnvironment = ScenarioTrainEquipment.HideRules;
             d.objectives = new[]
             {
                 O(ScenarioEvents.Crouched, "자세를 낮추세요", "연기는 위로 올라갑니다. 몸을 숙이면 시야가 넓어지고 연기를 덜 마십니다."),
+                O(ScenarioEvents.IntercomCalled, "비상인터폰으로 신고", "객차 양 끝 벽의 비상인터폰 호출 버튼을 눌러 기관사에게 알리세요. (PC 테스트: 가까이서 T)", true),
                 O(ScenarioEvents.CockOperated, "비상개폐장치 조작", "출입문 옆 좌석 하부 콕크 또는 문 옆 상부 비상핸들의 덮개를 열고 손잡이를 돌리세요."),
                 O(ScenarioEvents.TrainDoorOpen, "열차 문과 스크린도어 열기", "문을 손으로 밀어 여세요."),
                 O(ScenarioEvents.ReachedPlatform, "승강장으로 나가기", "자세를 낮춘 채 벽이나 난간을 짚으며 이동하세요."),
@@ -308,12 +334,12 @@ namespace SubwayVR.Scenarios.EditorTools
                 "열차가 곧 정차합니다. 출입문이 열리면 승강장으로 대피해 주십시오.",
             };
             d.announcementInterval = 11;
-            d.hideInEnvironment = new string[0];
+            d.hideInEnvironment = ScenarioTrainEquipment.HideRules;
             d.objectives = new[]
             {
                 O("fire_spotted", "화재 위치 확인", "연기가 나는 객차 끝 좌석 쪽을 바라보세요."),
-                O(ScenarioEvents.IntercomCalled, "비상인터폰으로 신고", "출입문 옆 비상인터폰 버튼을 누르고 화재 위치를 알리세요.", true),
-                O(ScenarioEvents.FireExtinguished, "소화기로 초기 진화", "객차 끝 연결문 옆 소화기를 꺼내 안전핀을 뽑고, 불의 아래쪽을 향해 분사하세요. (PC 테스트: F 키)", true),
+                O(ScenarioEvents.IntercomCalled, "비상인터폰으로 신고", "객차 양 끝 벽의 비상인터폰 호출 버튼을 손으로 누르고 화재 위치를 알리세요. (PC 테스트: 가까이서 T)", true),
+                O(ScenarioEvents.FireExtinguished, "소화기로 초기 진화", "객차 끝 소화기를 잡아 꺼낸 뒤 다른 손으로 노란 안전핀을 뽑고, 노즐을 불 아래쪽으로 향해 트리거(레버)를 쥐세요. (PC 테스트: G 집기 · P 핀 · 왼클릭 분사)", true),
                 O(ScenarioEvents.TrainDoorOpen, "열차 문 열기", "비상개폐장치로 문을 열거나 정차 후 열린 문으로 나가세요."),
                 O(ScenarioEvents.ReachedPlatform, "승강장으로 나가기", "불에서 멀어지는 방향으로 이동하세요."),
                 O(ScenarioEvents.ReachedExit, "출구 계단 위로 대피", "초록색 출구 표지를 따라 계단을 올라가세요."),
@@ -355,9 +381,10 @@ namespace SubwayVR.Scenarios.EditorTools
                 "터널 벽의 초록색 유도등과 거리 표지를 따라 가장 가까운 비상구로 이동해 주십시오.",
             };
             d.announcementInterval = 10;
-            d.hideInEnvironment = new[] { "End wall|10|20", "End band|10|20", "Route band|10|20", "Tunnel end|30|40" };
+            d.hideInEnvironment = new[] { "End wall|10|20", "End band|10|20", "Route band|10|20", "Tunnel end|30|40" }.Concat(ScenarioTrainEquipment.HideRules).ToArray();
             d.objectives = new[]
             {
+                O(ScenarioEvents.IntercomCalled, "비상인터폰으로 신고", "불에서 먼 쪽 객차 끝 비상인터폰 호출 버튼을 눌러 기관사에게 알리세요. (PC 테스트: 가까이서 T)", true),
                 O(ScenarioEvents.CockOperated, "비상개폐장치 조작", "출입문 옆 콕크 또는 비상핸들로 문을 여세요. 불이 난 뒤쪽 객차에서 멀어지세요."),
                 O(ScenarioEvents.TrainDoorOpen, "열차 문과 스크린도어 열기", "문을 손으로 밀어 여세요."),
                 O(ScenarioEvents.ReachedPlatform, "승강장으로 나가기", "출구 계단 쪽은 불길이 있습니다. 빨간 안내판을 확인하세요."),
