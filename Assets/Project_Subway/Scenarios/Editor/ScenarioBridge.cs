@@ -121,7 +121,7 @@ namespace SubwayVR.Scenarios.EditorTools
                         }
                         else step = 9;
                     }
-                    else if (step == 4 && t > 4)
+                    else if (step == 4 && t > 7)
                     {
                         var c = calls.OrderBy(x => x.transform.position.z).First();
                         sb.AppendLine($"intercom state={c.State} intercom_called={ScenarioEvents.HasRaised(ScenarioEvents.IntercomCalled)}");
@@ -187,6 +187,29 @@ namespace SubwayVR.Scenarios.EditorTools
                     o.position = new UnityEngine.Vector3(float.Parse(v[0]), float.Parse(v[1]), float.Parse(v[2]));
                     result = "moved " + o.name;
                 }
+                else if (cmd.StartsWith("near "))
+                {
+                    // near x y z r : 이 점 근처를 지나는 렌더러
+                    var a = cmd.Substring(5).Split(' ');
+                    var pt = new UnityEngine.Vector3(float.Parse(a[0]), float.Parse(a[1]), float.Parse(a[2]));
+                    float r = float.Parse(a[3]);
+                    var sb = new System.Text.StringBuilder();
+                    UnityEngine.SceneManagement.Scene opened = default;
+                    if (!UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ScenarioBuilder.EnvScene).isLoaded)
+                        opened = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenarioBuilder.EnvScene, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+                    try
+                    {
+                        foreach (var rd in UnityEngine.Object.FindObjectsByType<UnityEngine.Renderer>(UnityEngine.FindObjectsSortMode.None))
+                        {
+                            if (rd.gameObject.scene.path != ScenarioBuilder.EnvScene) continue;
+                            if (rd.bounds.SqrDistance(pt) > r * r) continue;
+                            var mf = rd.GetComponent<UnityEngine.MeshFilter>();
+                            sb.AppendLine($"{rd.name} <- {(rd.transform.parent ? rd.transform.parent.name : "-")} <- {(rd.transform.parent && rd.transform.parent.parent ? rd.transform.parent.parent.name : "-")} min={rd.bounds.min:F3} max={rd.bounds.max:F3} mesh={(mf && mf.sharedMesh ? mf.sharedMesh.name + " v" + mf.sharedMesh.vertexCount : "-")} static={rd.gameObject.isStatic}");
+                        }
+                    }
+                    finally { if (opened.IsValid()) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(opened, true); }
+                    result = sb.ToString();
+                }
                 else if (cmd.StartsWith("probe "))
                 {
                     var names = cmd.Substring(6).Split(',');
@@ -237,6 +260,22 @@ namespace SubwayVR.Scenarios.EditorTools
                     var m = ScenarioManager.Instance ? ScenarioManager.Instance : UnityEngine.Object.FindAnyObjectByType<ScenarioManager>();
                     var d = m ? m.definition : null;
                     result = m ? $"state={m.state} branch={m.ChosenBranch ?? "-"} alt={m.AltSuccess} cur={m.CurrentObjective}:{(d && m.CurrentObjective < d.objectives.Length ? d.objectives[m.CurrentObjective].title : "-")}" : "no manager";
+                }
+                else if (cmd == "droptest")
+                {
+                    // 소화기를 객실 바닥 위 1m 에서 놓아 바닥에 멈추는지
+                    var tool = UnityEngine.Object.FindObjectsByType<ExtinguisherTool>(UnityEngine.FindObjectsSortMode.None).OrderBy(t => t.transform.position.z).First();
+                    var rb = tool.GetComponent<UnityEngine.Rigidbody>();
+                    tool.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>().enabled = true;
+                    typeof(ExtinguisherTool).GetField("taken", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(tool, true);
+                    tool.transform.position = new UnityEngine.Vector3(13.3f, 1.0f, -7f);
+                    rb.isKinematic = false;
+                    bool hit = UnityEngine.Physics.Raycast(new UnityEngine.Vector3(13.3f, .9f, -7f), UnityEngine.Vector3.down, out var h, 5);
+                    double until = EditorApplication.timeSinceStartup + 3;
+                    EditorApplication.CallbackFunction cb = null;
+                    cb = () => { if (EditorApplication.timeSinceStartup < until) return; EditorApplication.update -= cb; File.WriteAllText(Dir + "test.txt", $"floor hit={hit} {(hit ? h.collider.name + " y=" + h.point.y.ToString("F3") : "")} tool y={tool.transform.position.y:F3}"); };
+                    EditorApplication.update += cb;
+                    result = "dropping";
                 }
                 else if (cmd == "campos")
                 {

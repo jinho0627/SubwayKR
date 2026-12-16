@@ -19,12 +19,19 @@ namespace SubwayVR.Scenarios
         public Color indicatorColor = new Color(1f, .25f, .15f);
         [Tooltip("이 차량의 위치 안내 (예: 3번째 칸 뒤쪽)")] public string carLabel = "객실";
 
-        [TextArea] public string[] driverLines =
+        [Header("자동 신고 문구 (상황을 보고 화재/연기를 골라 자동으로 말함)")]
+        public string driverAnswer = "네, 기관사입니다. 무슨 일입니까?";
+        [TextArea] public string fireReport = "객실에 불이 났어요! 이 칸 끝 좌석 쪽입니다.";
+        [TextArea] public string fireReply = "화재 신고 확인했습니다. 관제센터와 119에 알리겠습니다. 불이 작으면 소화기로 끄시고, 어려우면 불 반대쪽으로 피하세요.";
+        [TextArea] public string smokeReport = "객실에 연기가 차고 있어요! 앞이 잘 안 보입니다.";
+        [TextArea] public string smokeReply = "연기 신고 확인했습니다. 관제센터에 알리겠습니다. 자세를 낮추고 코와 입을 막은 채 안내에 따라 대피하세요.";
+
+        /// <summary>지금 상황이 화재인지 (꺼지지 않은 불이 있으면 화재, 아니면 연기).</summary>
+        public static bool FireSituation()
         {
-            "네, 기관사입니다. 무슨 일입니까?",
-            "(화재 사실과 위치를 말하세요: \"객실에 불이 났어요!\")",
-            "화재 신고 접수했습니다. 관제센터에 알리고 안내방송 하겠습니다. 코와 입을 막고 침착하게 대피하세요.",
-        };
+            foreach (var f in FireHazard.All) if (f && !f.IsOut) return true;
+            return false;
+        }
 
         public enum CallState { Idle, Ringing, Connected, Done }
         public CallState State { get; private set; }
@@ -80,14 +87,15 @@ namespace SubwayVR.Scenarios
             State = CallState.Connected;
             Glow(true);
             src.PlayOneShot(Click(), .6f);
-            Say("기관사", driverLines.Length > 0 ? driverLines[0] : "기관사입니다.", 3.5f);
+            Say("기관사", driverAnswer, 2.8f);
+            yield return new WaitForSeconds(2.6f);
+            // 신고 내용은 상황에 맞춰 자동으로
+            bool fire = FireSituation();
+            Say("나 (신고)", fire ? fireReport : smokeReport, 3.2f);
             ScenarioEvents.Raise(ScenarioEvents.IntercomCalled);
-            for (int i = 1; i < driverLines.Length; i++)
-            {
-                yield return new WaitForSeconds(3.6f);
-                bool hint = driverLines[i].StartsWith("(");
-                Say(hint ? "신고" : "기관사", driverLines[i], hint ? 3.5f : 6.5f);
-            }
+            ScenarioEvents.Raise(fire ? "intercom_report_fire" : "intercom_report_smoke");
+            yield return new WaitForSeconds(3.2f);
+            Say("기관사", fire ? fireReply : smokeReply, 7f);
             yield return new WaitForSeconds(6.5f);
             State = CallState.Done;
             Glow(false);

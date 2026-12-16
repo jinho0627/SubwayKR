@@ -86,14 +86,10 @@ namespace SubwayVR.Scenarios.EditorTools
                 if (d && d.hideInEnvironment != null)
                     foreach (var rule in d.hideInEnvironment)
                     {
-                        var p = rule.Split('|');
-                        float minZ = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture), maxZ = float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture);
                         foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
                         {
-                            if (t.gameObject.scene == scn || t.name != p[0] || !t.gameObject.activeSelf) continue;
-                            var r = t.GetComponent<Renderer>();
-                            float z = r ? r.bounds.center.z : t.position.z;
-                            if (z >= minZ && z <= maxZ)
+                            if (t.gameObject.scene == scn || !t.gameObject.activeSelf) continue;
+                            if (ScenarioManager.HideMatch(rule, t))
                                 foreach (var hr in t.GetComponentsInChildren<Renderer>())
                                     if (!hr.forceRenderingOff) { hr.forceRenderingOff = true; hidden.Add(hr); }
                         }

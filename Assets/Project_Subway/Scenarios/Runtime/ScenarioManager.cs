@@ -152,21 +152,25 @@ namespace SubwayVR.Scenarios
 
         static void HideRule(string rule, Scene own)
         {
-            var p = rule.Split('|');
-            string n = p[0].Trim();
-            float minZ = p.Length > 1 ? float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture) : float.NegativeInfinity;
-            float maxZ = p.Length > 2 ? float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture) : float.PositiveInfinity;
             int count = 0;
             foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
-                if (t.gameObject.scene == own || t.name != n) continue;
-                var r = t.GetComponent<Renderer>();
-                float z = r ? r.bounds.center.z : t.position.z;
-                if (z < minZ || z > maxZ) continue;
+                if (t.gameObject.scene == own || !HideMatch(rule, t)) continue;
                 t.gameObject.SetActive(false);
                 count++;
             }
             Debug.Log($"[SubwayVR] 환경 숨김 '{rule}' → {count}개");
+        }
+
+        /// <summary>숨김 규칙 "이름|최소z|최대z|최소x|최대x" (렌더러 중심 기준, 뒤 항목은 생략 가능).</summary>
+        public static bool HideMatch(string rule, Transform t)
+        {
+            var p = rule.Split('|');
+            if (t.name != p[0].Trim()) return false;
+            float F(int i, float def) => p.Length > i ? float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture) : def;
+            var r = t.GetComponent<Renderer>();
+            var c = r ? r.bounds.center : t.position;
+            return c.z >= F(1, float.NegativeInfinity) && c.z <= F(2, float.PositiveInfinity) && c.x >= F(3, float.NegativeInfinity) && c.x <= F(4, float.PositiveInfinity);
         }
 
         void Update()

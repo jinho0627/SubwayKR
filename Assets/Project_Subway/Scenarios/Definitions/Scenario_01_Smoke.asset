@@ -54,6 +54,11 @@ MonoBehaviour:
   hideInEnvironment:
   - EmergencyIntercom|15.5|16.5
   - Extinguisher|15.5|16.5
+  - polySurface1392|-12|-10|11|15
+  - polySurface1383|-12|-10|11|15
+  - polySurface1292|-11|-5|11|12.6
+  - polySurface1314|-11|-10|11|12.6
+  - polySurface1313|-11|-10|11|12.6
   objectives:
   - eventId: crouched
     title: "\uC790\uC138\uB97C \uB0AE\uCD94\uC138\uC694"

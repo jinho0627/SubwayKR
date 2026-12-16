@@ -52,6 +52,11 @@ MonoBehaviour:
   hideInEnvironment:
   - EmergencyIntercom|15.5|16.5
   - Extinguisher|15.5|16.5
+  - polySurface1392|-12|-10|11|15
+  - polySurface1383|-12|-10|11|15
+  - polySurface1292|-11|-5|11|12.6
+  - polySurface1314|-11|-10|11|12.6
+  - polySurface1313|-11|-10|11|12.6
   objectives:
   - eventId: fire_spotted
     title: "\uD654\uC7AC \uC704\uCE58 \uD655\uC778"

@@ -25,6 +25,9 @@ namespace SubwayVR.Scenarios
         static Font KoreanFont()
         {
             if (font) return font;
+            // 프로젝트에 포함된 Noto Sans KR (Quest APK 에서도 한글 표시), 없으면 OS 글꼴
+            font = Resources.Load<Font>("Fonts/NotoSansKR");
+            if (font) return font;
             try { font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "맑은 고딕", "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Arial" }, 42); }
             catch { }
             if (!font) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
