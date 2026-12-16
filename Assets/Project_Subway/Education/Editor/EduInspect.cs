@@ -94,5 +94,14 @@ namespace SubwayEdu.EditorTools
             UnityEngine.Vector3 V(string s) { var p = s.Split(','); return new UnityEngine.Vector3(float.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture)); }
             UnityEngine.Physics.SyncTransforms();
             return UnityEngine.Physics.Raycast(V(a[0]), V(a[1]), out var h, 50) ? $"hit {h.collider.name} at {h.point}" : "no hit";
+        }    // 검수용: 마개를 뺀 상태의 마스크만 임시 프리팹으로 저장 (촬영 후 삭제)
+        public static string MaskNoCapsPreview()
+        {
+            const string src = "Assets/Project_Subway/Education/Prefabs/EscapeMask_Training.prefab", dst = "Assets/Project_Subway/Education/Prefabs/_Preview_MaskNoCaps.prefab";
+            var g = UnityEditor.PrefabUtility.LoadPrefabContents(src);
+            foreach (var n in new[] { "FrontCap", "BackCap" }) { var t = g.transform.Find(n); if (t) UnityEngine.Object.DestroyImmediate(t.gameObject); }
+            UnityEditor.PrefabUtility.SaveAsPrefabAsset(g, dst);
+            UnityEditor.PrefabUtility.UnloadPrefabContents(g);
+            return dst;
         }}
 }

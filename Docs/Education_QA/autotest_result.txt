@@ -35,7 +35,7 @@ PASS 해제: 하부 비상콕크 value=75
 PASS 잡기: 상부 비상핸들 덮개 (왼손) 
 PASS 열림: 상부 비상핸들 덮개 value=88
 PASS 잡기: 상부 비상핸들 레버/핸들 (왼손) 
-PASS 해제: 상부 비상핸들 value=76
+PASS 해제: 상부 비상핸들 value=75
 PASS 레버만으로는 문이 자동으로 안 열림 
 PASS 공기 빠짐 대기 후 문 잠금 해제 
 shot practice_door_released
@@ -51,7 +51,7 @@ PASS 잡기: 스크린도어 문짝 (오른손)
 PASS 스크린도어 통과 가능 폭 width=0.86
 PASS 문 두 개가 열린 뒤 승강장 텔레포트 표식 켜짐 
 shot practice_doors_open
-PASS 잡기 막힘: 마스크 (보관함 문 닫힘) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.293 toast=연습 완료: 스크린도어 수동개방레버 → 문 열기]
+PASS 잡기 막힘: 마스크 (보관함 문 닫힘) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.310 toast=연습 완료: 스크린도어 수동개방레버 → 문 열기]
 PASS 잡기: 비상용품함 문 (왼손) 
 PASS 열림: 비상용품함 문 (옆으로 밀기) value=0.49
 PASS 잡기: 마스크 (오른손) 
@@ -122,12 +122,12 @@ PASS 승강장 도착
 PASS 잡기: 비상용품함 문 (왼손) 
 PASS 열림: 비상용품함 문 (옆으로 밀기) value=0.49
 PASS 잡기: 마스크 (오른손) 
-diag mask=(20.29, 1.35, -8.90) R=(20.39, 1.33, -8.90) L=(20.32, 1.61, -8.31) cap=(20.14, 1.27, -8.90) Rsel=EscapeMask_Training Lsel=
+diag mask=(20.26, 1.42, -8.88) R=(20.39, 1.39, -8.88) L=(20.32, 1.61, -8.31) cap=(20.04, 1.29, -8.78) Rsel=EscapeMask_Training Lsel=
 PASS 잡기: 앞마개 (왼손) 
-diag2 L=(20.09, 1.32, -8.85) cap=(20.14, 1.27, -8.90) Lsel=FrontCap
+diag2 L=(19.97, 1.36, -8.84) cap=(20.04, 1.29, -8.78) Lsel=FrontCap
 PASS 잡기: 뒷마개 (왼손) 
 PASS 마스크 착용 
-diag ext dropped=(19.92, 0.18, -8.17) kin=False active=True enabled=True
+diag ext dropped=(19.91, 0.10, -8.14) kin=False active=True enabled=True
 PASS 잡기: 내려놓은 소화기 (오른손) 
 shot ch2_fire_view
 PASS 핀 전 Trigger: 분사 안 됨 

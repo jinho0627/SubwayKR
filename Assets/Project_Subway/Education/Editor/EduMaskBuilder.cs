@@ -21,16 +21,14 @@ namespace SubwayEdu.EditorTools
         // 후드 단면 프로파일 (y, 좌우 반지름, 앞뒤 반지름). 위는 머리, 아래는 어깨로 퍼지는 망토.
         static readonly Vector3[] Profile =
         {
-            new Vector3(.175f, .000f, .000f), new Vector3(.168f, .050f, .055f), new Vector3(.152f, .090f, .097f),
-            new Vector3(.125f, .116f, .124f), new Vector3(.090f, .128f, .137f), new Vector3(.040f, .133f, .142f),
-            new Vector3(-.010f, .132f, .141f), new Vector3(-.060f, .128f, .137f), new Vector3(-.105f, .130f, .139f),
-            new Vector3(-.150f, .150f, .156f), new Vector3(-.200f, .178f, .176f), new Vector3(-.250f, .200f, .192f),
-            new Vector3(-.300f, .212f, .202f),
+            new Vector3(.170f, .000f, .000f), new Vector3(.167f, .060f, .065f), new Vector3(.158f, .105f, .112f),
+            new Vector3(.140f, .126f, .134f), new Vector3(.110f, .134f, .142f), new Vector3(.060f, .136f, .145f),
+            new Vector3(.000f, .136f, .146f), new Vector3(-.060f, .137f, .147f), new Vector3(-.110f, .140f, .150f),
+            new Vector3(-.150f, .150f, .160f), new Vector3(-.190f, .168f, .176f), new Vector3(-.215f, .182f, .188f),
         };
-        const float Top = .175f, Bottom = -.300f;
-        // 창(바이저): 앞쪽(lon 0) 둥근 사각형. lon ±VisorLon(도), y = VisorY ± VisorH
-        const float VisorLon = 54f, VisorY = .046f, VisorH = .058f;
-
+        const float Top = .170f, Bottom = -.215f;
+        // 창(바이저): 앞쪽(lon 0) 넓은 직사각형. lon ±VisorLon(도), y = VisorY ± VisorH
+        const float VisorLon = 50f, VisorY = .045f, VisorH = .048f;
         static Vector2 Radii(float y)
         {
             for (int i = 0; i < Profile.Length - 1; i++)
@@ -52,7 +50,10 @@ namespace SubwayEdu.EditorTools
             float l = lonDeg * Mathf.Deg2Rad;
             // 얼굴 앞부분은 약간 평평하게 (창이 붙는 면)
             float flat = Mathf.Pow(Mathf.Max(0, Mathf.Cos(l)), 6) * Mathf.Clamp01(1 - Mathf.Abs(y - .02f) / .14f);
-            return new Vector3(Mathf.Sin(l) * r.x, y, Mathf.Cos(l) * r.y * (1 - .09f * flat));
+            // 단면을 둥근 사각형(스쿼클)으로 → 사진처럼 각진 후드
+            float s = Mathf.Sin(l), co = Mathf.Cos(l);
+            float sx = Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), .62f), sz = Mathf.Sign(co) * Mathf.Pow(Mathf.Abs(co), .62f);
+            return new Vector3(sx * r.x, y, sz * r.y * (1 - .06f * flat));
         }
 
         static Vector3 SurfNormal(float lonDeg, float y)
@@ -70,13 +71,13 @@ namespace SubwayEdu.EditorTools
         static float VisorF(float lonDeg, float y)
         {
             float u = lonDeg / VisorLon, v = (y - VisorY) / VisorH;
-            return Mathf.Pow(Mathf.Pow(Mathf.Abs(u), 5) + Mathf.Pow(Mathf.Abs(v), 5), .2f);
+            return Mathf.Pow(Mathf.Pow(Mathf.Abs(u), 9) + Mathf.Pow(Mathf.Abs(v), 9), 1f / 9);
         }
 
         static Vector2 VisorPoint(float t, float scale)
         {
             float c = Mathf.Cos(t), s = Mathf.Sin(t);
-            float u = Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), .4f), v = Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), .4f);
+            float u = Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), .22f), v = Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), .22f);
             return new Vector2(u * VisorLon * scale, VisorY + v * VisorH * scale);
         }
 
@@ -87,18 +88,18 @@ namespace SubwayEdu.EditorTools
             float n = Mathf.PerlinNoise(Mathf.Cos(l) * 3.1f + 7, y * 22 + Mathf.Sin(l) * 3.1f) - .5f;
             n += (Mathf.PerlinNoise(Mathf.Cos(l) * 9 + 2, y * 60 + Mathf.Sin(l) * 9) - .5f) * .55f;
             n += Mathf.Sin(lonDeg * .21f + y * 55) * .18f + Mathf.Sin(lonDeg * .07f - y * 31 + 1.3f) * .25f;
-            float amp = y < -.11f ? Mathf.Lerp(.006f, .016f, Mathf.InverseLerp(-.11f, Bottom, y)) : .0085f;
+            float amp = y < -.13f ? Mathf.Lerp(.008f, .013f, Mathf.InverseLerp(-.13f, Bottom, y)) : .0075f;
             amp *= Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.12f, 1.4f, VisorF(lonDeg, y)));
             amp *= Mathf.Lerp(.45f, 1, Mathf.InverseLerp(.008f, .035f, Mathf.Abs(y - StrapY)));
             amp *= Mathf.InverseLerp(Top, Top - .03f, y);
             return n * amp;
         }
 
-        const float StrapY = -.062f;
+        const float StrapY = -.100f;
 
         static Mesh HoodMesh()
         {
-            const int segs = 72, rings = 56;
+            const int segs = 56, rings = 36;
             var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
             var grid = new Vector3[rings + 1, segs + 1];
             var lons = new float[segs + 1]; var ys = new float[rings + 1];
@@ -229,173 +230,116 @@ namespace SubwayEdu.EditorTools
             return o;
         }
 
-        // 마스크는 상태별로 모양을 구분한다.
-        //  1) State1_Held   : 보관함에서 꺼내 들었을 때 (접혀 있는 후드 + 정화통, 앞뒤 마개 장착)
-        //  2) State2_CapsOff: 앞뒤 마개를 뺀 모습 (정화통 앞 흡입구·뒤 연결구가 드러남)
-        //  3) 착용         : 1인칭이라 모델은 보이지 않으므로 시야 변화로 표현 (참고사진의 노란빛 창·검은 가스켓·은박 후드)
+        // 마스크 (참고: mask3_200 + 사용자 사진 = 마개를 뺀 뒤 들었을 때의 모습)
+        //  - 들었을 때: 각진 은박 후드, 어두운 넓은 직사각형 창, 왼쪽 아래(보는 사람 기준) 큰 빨간 정화통, 빨간 끈·양옆 검은 고리
+        //  - 마개 장착: 정화통 앞면 노란 덮개(당김 고리) + 정화통 뒤쪽 파란 마개(아래로 늘어진 탭)
+        //  - 마개 제거: 정화통 앞면 방사형 홈과 가운데 흡입구가 드러남
+        //  - 착용: 1인칭이라 모델 대신 시야 변화(직사각형으로 좁아지고 아주 옅은 노란빛) → EduMaskVision
         public static string Build()
         {
             System.IO.Directory.CreateDirectory(EduMeshKit.Root + "Prefabs");
-            var root = new GameObject("EscapeMask_Training");
-
-            // ---------- 1) 들었을 때 (기존 접힌 형태) ----------
-            var crinkle = EduMeshKit.CrinkleTexture("Mask_SilverCrinkle");
-            var silverFold = EduMeshKit.Lit("Mask_SilverFolded", new Color(.80f, .81f, .83f), .72f, .55f, null, crinkle);
-            silverFold.SetTextureScale("_BaseMap", new Vector2(2, 2));
-            EduMeshKit.DoubleSided(silverFold);
-            var visorFold = EduMeshKit.Transparent("Mask_VisorFolded", new Color(.86f, .86f, .7f, .32f), .95f);
-            EduMeshKit.DoubleSided(visorFold);
+            var silver = EduMeshKit.Lit("Mask_Silver", new Color(.80f, .81f, .83f), .80f, .85f);
+            EduMeshKit.DoubleSided(silver);
+            var visorMat = EduMeshKit.Transparent("Mask_Visor", new Color(.22f, .21f, .17f, .78f), .97f);
+            EduMeshKit.DoubleSided(visorMat);
             var rimMat = EduMeshKit.Lit("Mask_Rim", new Color(.10f, .10f, .11f), .45f, .1f);
             var rubber = EduMeshKit.Lit("Mask_Rubber", new Color(.06f, .06f, .07f), .3f);
-            var red = EduMeshKit.Lit("Mask_Red", new Color(.86f, .10f, .06f), .5f);
-            var strapMat = EduMeshKit.Lit("Mask_Strap", new Color(.85f, .10f, .08f), .25f);
+            var red = EduMeshKit.Lit("Mask_Red", new Color(.90f, .30f, .24f), .35f);
+            var redDark = EduMeshKit.Lit("Mask_RedDark", new Color(.62f, .14f, .11f), .3f);
+            var strapMat = EduMeshKit.Lit("Mask_Strap", new Color(.88f, .16f, .12f), .25f);
             EduMeshKit.DoubleSided(strapMat);
             var frontCapMat = EduMeshKit.Lit("Mask_FrontCap", new Color(1f, .78f, .1f), .4f);
             var backCapMat = EduMeshKit.Lit("Mask_BackCap", new Color(.12f, .32f, .78f), .4f);
             var holeMat = EduMeshKit.Lit("Mask_CanisterOpening", new Color(.03f, .03f, .03f), .1f);
 
-            var c = new Vector3(0, .02f, 0);
-            var R = new Vector3(.125f, .16f, .115f);
-            var hood = EduMeshKit.Save(EduMeshKit.Ellipsoid(c, R, 0, 150, 0, 360, 14, 24, 3), "MaskHeld_Hood");
-            var visor = EduMeshKit.Save(EduMeshKit.Ellipsoid(c, R * 1.03f, 52, 98, -62, 62, 6, 16), "MaskHeld_Visor");
-            var rimTop = EduMeshKit.Save(EduMeshKit.Ellipsoid(c, R * 1.036f, 49, 53, -64, 64, 1, 16), "MaskHeld_VisorRimTop");
-            var rimBot = EduMeshKit.Save(EduMeshKit.Ellipsoid(c, R * 1.036f, 97, 101, -64, 64, 1, 16), "MaskHeld_VisorRimBottom");
-            float yNeck = c.y + R.y * Mathf.Cos(150 * Mathf.Deg2Rad);
-            var neck = EduMeshKit.Save(EduMeshKit.Torus(new Vector3(0, yNeck, 0), R.x * .5f, R.z * .5f, .012f), "MaskHeld_NeckSeal");
-            float y1 = c.y + R.y * Mathf.Cos(96 * Mathf.Deg2Rad), s1 = Mathf.Sin(96 * Mathf.Deg2Rad);
-            var strap1 = EduMeshKit.Save(EduMeshKit.Torus(new Vector3(0, y1, 0), R.x * s1 + .006f, R.z * s1 + .006f, .006f, 70, 290, 24, 6), "MaskHeld_StrapUpper");
-            float y2 = c.y + R.y * Mathf.Cos(122 * Mathf.Deg2Rad), s2 = Mathf.Sin(122 * Mathf.Deg2Rad);
-            var strap2 = EduMeshKit.Save(EduMeshKit.Torus(new Vector3(0, y2, 0), R.x * s2 + .006f, R.z * s2 + .006f, .006f, 60, 300, 24, 6), "MaskHeld_StrapLower");
-            var buckle = EduMeshKit.Save(EduMeshKit.Box(Vector3.zero, new Vector3(.018f, .022f, .008f)), "MaskHeld_Buckle");
+            var hood = EduMeshKit.Save(HoodMesh(), "Mask_Hood");
+            var glass = EduMeshKit.Save(VisorGlass(), "Mask_Visor");
+            var gasket = EduMeshKit.Save(VisorGasket(), "Mask_VisorGasket");
+            var strap = EduMeshKit.Save(StrapBand(30, 330, StrapY, .022f, .010f), "Mask_Strap");
+            var neck = EduMeshKit.Save(EduMeshKit.Torus(new Vector3(0, -.195f, 0), .095f, .10f, .011f, 0, 360, 40, 8), "Mask_NeckSeal");
+            var dring = EduMeshKit.Save(EduMeshKit.Torus(Vector3.zero, .022f, .022f, .0032f, 0, 360, 22, 6), "Mask_DRing");
+            var tabStrap = EduMeshKit.Save(EduMeshKit.Box(Vector3.zero, new Vector3(.018f, .03f, .006f)), "Mask_RingTab");
 
-            const float cy = -.075f;
-            var canister = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, cy, .08f), new Vector3(0, cy, .15f), .042f, 20), "MaskHeld_Canister");
-            var rib1 = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, cy, .104f), new Vector3(0, cy, .109f), .045f, 20), "MaskHeld_CanisterRib1");
-            var rib2 = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, cy, .124f), new Vector3(0, cy, .129f), .045f, 20), "MaskHeld_CanisterRib2");
-            var mount = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, cy, .078f), new Vector3(0, cy, .09f), .05f, 20), "MaskHeld_CanisterMount");
-            var capDisk = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, 0, -.003f), new Vector3(0, 0, .007f), .044f, 20), "MaskHeld_CapDisk");
-            var capBack = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, 0, .003f), new Vector3(0, 0, -.007f), .044f, 20), "MaskHeld_CapDiskBack");
-            var tabFront = EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, -.058f, .006f), new Vector3(.024f, .04f, .004f)), "MaskHeld_TabFront");
-            var tabBack = EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, -.075f, -.004f), new Vector3(.024f, .07f, .004f)), "MaskHeld_TabBack");
-            var ringFront = EduMeshKit.Save(EduMeshKit.Torus(new Vector3(0, -.083f, .006f), .009f, .009f, .002f, 0, 360, 12, 4), "MaskHeld_TabRing");
-            // 2) 마개를 뺀 뒤 드러나는 흡입구(앞, 격자)·연결구(뒤)
-            var gridParts = new List<(Mesh, Matrix4x4)> { (EduMeshKit.Cylinder(new Vector3(0, cy, .150f), new Vector3(0, cy, .1515f), .036f, 20), Matrix4x4.identity) };
-            for (int k = 0; k < 6; k++)
-                gridParts.Add((EduMeshKit.Box(new Vector3(0, 0, 0), new Vector3(.004f, .07f, .004f)), Matrix4x4.TRS(new Vector3(0, cy, .1525f), Quaternion.Euler(0, 0, k * 30), Vector3.one)));
-            var frontOpening = EduMeshKit.Save(Combine(gridParts.ToArray()), "MaskOpen_FrontInlet");
-            var backOpening = EduMeshKit.Save(EduMeshKit.Torus(new Vector3(0, cy, .0775f), .03f, .03f, .004f, 0, 360, 20, 6), "MaskOpen_BackPort");
+            // 정화통: 보는 사람 기준 왼쪽 아래(턱 높이), 크고 짧은 원통, 앞면 방사형 홈 + 가운데 흡입구
+            const float canLon = 22f, canY = -.118f;
+            var canPos = Surf(canLon, canY) - SurfNormal(canLon, canY) * .012f; // 후드에 살짝 묻히게
+            var canRot = Quaternion.LookRotation(Quaternion.Euler(8, 16, 0) * Vector3.forward, Vector3.up);
+            const float L = .062f, Rc = .058f;
+            var canBody = EduMeshKit.Save(Combine(
+                (EduMeshKit.Cylinder(new Vector3(0, 0, .0f), new Vector3(0, 0, L), Rc, 32), Matrix4x4.identity),
+                (EduMeshKit.Cylinder(new Vector3(0, 0, L - .006f), new Vector3(0, 0, L + .003f), Rc - .004f, 32), Matrix4x4.identity)
+            ), "Mask_Canister");
+            var finParts = new List<(Mesh, Matrix4x4)>();
+            for (int k = 0; k < 8; k++)
+                finParts.Add((EduMeshKit.Box(new Vector3(0, .033f, 0), new Vector3(.006f, .034f, .006f)), Matrix4x4.TRS(new Vector3(0, 0, L + .004f), Quaternion.Euler(0, 0, k * 45 + 22.5f), Vector3.one)));
+            finParts.Add((EduMeshKit.Torus(new Vector3(0, 0, L + .006f), .018f, .018f, .005f, 0, 360, 20, 6), Matrix4x4.identity));
+            var fins = EduMeshKit.Save(Combine(finParts.ToArray()), "Mask_CanisterFins");
+            var inlet = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, 0, L + .0035f), new Vector3(0, 0, L + .0045f), .013f, 18), "Mask_CanisterInlet");
+            var collar = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, 0, -.04f), new Vector3(0, 0, .004f), .046f, 28), "Mask_CanisterCollar");
+            // 마개
+            var capFront = EduMeshKit.Save(Combine(
+                (EduMeshKit.Cylinder(new Vector3(0, 0, -.004f), new Vector3(0, 0, .008f), Rc + .004f, 32), Matrix4x4.identity),
+                (EduMeshKit.Cylinder(new Vector3(0, 0, -.016f), new Vector3(0, 0, -.004f), Rc + .004f, 32, false), Matrix4x4.identity)
+            ), "Mask_CapFront");
+            var tabFront = EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, -(Rc + .018f), .004f), new Vector3(.026f, .036f, .004f)), "Mask_TabFront");
+            var ringFront = EduMeshKit.Save(EduMeshKit.Torus(new Vector3(0, -(Rc + .042f), .004f), .011f, .011f, .0024f, 0, 360, 14, 5), "Mask_TabRing");
+            var capBack = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, 0, -.006f), new Vector3(0, 0, .006f), .05f, 28), "Mask_CapBack");
+            var tabBack = EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, -.075f, 0), new Vector3(.026f, .06f, .004f)), "Mask_TabBack");
 
-            var held = new GameObject("State1_Held (들었을 때)").transform; held.SetParent(root.transform, false);
-            EduMeshKit.Part(held, "Hood_Folded", hood, silverFold);
-            EduMeshKit.Part(held, "Visor", visor, visorFold);
-            EduMeshKit.Part(held, "VisorRimTop", rimTop, rimMat);
-            EduMeshKit.Part(held, "VisorRimBottom", rimBot, rimMat);
-            EduMeshKit.Part(held, "NeckSeal", neck, rubber);
-            EduMeshKit.Part(held, "Strap_Upper", strap1, strapMat);
-            EduMeshKit.Part(held, "Strap_Lower", strap2, strapMat);
-            foreach (var (x, y) in new[] { (-1, y1), (1, y1), (-1, y2), (1, y2) })
+            var root = new GameObject("EscapeMask_Training");
+            var visual = new GameObject("Visual").transform; visual.SetParent(root.transform, false);
+            EduMeshKit.Part(visual, "Hood_Aluminized", hood, silver);
+            EduMeshKit.Part(visual, "Visor_Window", glass, visorMat);
+            EduMeshKit.Part(visual, "Visor_Gasket", gasket, rimMat);
+            EduMeshKit.Part(visual, "NeckSeal", neck, rubber);
+            EduMeshKit.Part(visual, "Strap_Head", strap, strapMat);
+            foreach (var lon in new[] { 82f, -82f })
             {
-                var b = EduMeshKit.Part(held, "StrapBuckle", buckle, rubber);
-                float rx = (y == y1 ? R.x * s1 : R.x * s2) + .008f;
-                b.transform.localPosition = new Vector3(x * rx * .94f, y, -.035f);
+                var n = SurfNormal(lon, StrapY);
+                var side = Vector3.Cross(Vector3.up, n).normalized;
+                var t = EduMeshKit.Part(visual, "Strap_RingTab", tabStrap, rubber);
+                t.transform.localPosition = Surf(lon, StrapY) + n * .014f;
+                t.transform.localRotation = Quaternion.LookRotation(n, Vector3.up);
+                var d = EduMeshKit.Part(visual, "Strap_DRing", dring, rubber);
+                d.transform.localPosition = Surf(lon, StrapY) + n * .03f + Vector3.down * .012f;
+                d.transform.localRotation = Quaternion.LookRotation(side, Vector3.up) * Quaternion.Euler(0, 90, 0) * Quaternion.Euler(0, 0, 0);
             }
             var can = new GameObject("Canister").transform; can.SetParent(root.transform, false);
-            EduMeshKit.Part(can, "Body", canister, red);
-            EduMeshKit.Part(can, "Rib", rib1, red);
-            EduMeshKit.Part(can, "Rib", rib2, red);
-            EduMeshKit.Part(can, "Mount", mount, rubber);
-
-            var open = new GameObject("State2_CapsOff (마개 제거)").transform; open.SetParent(root.transform, false);
-            EduMeshKit.Part(open, "FrontInlet", frontOpening, holeMat);
-            EduMeshKit.Part(open, "BackPort", backOpening, holeMat);
-            open.gameObject.SetActive(false);
-
-            // 3) 착용 상태는 1인칭이라 모델 대신 시야 변화(EduMaskVision: 은박 후드 가장자리·검은 가스켓·노란빛 창)로 표현
+            can.localPosition = canPos; can.localRotation = canRot;
+            EduMeshKit.Part(can, "Collar", collar, rubber);
+            EduMeshKit.Part(can, "Body", canBody, red);
+            EduMeshKit.Part(can, "FrontFins", fins, redDark);
+            EduMeshKit.Part(can, "Inlet", inlet, holeMat);
 
             var grip = new GameObject("GripPoint").transform;
             grip.SetParent(root.transform, false);
-            grip.localPosition = new Vector3(0, -.02f, -.10f);
-            grip.localRotation = Quaternion.Euler(0, 180, 0); // 들었을 때 창·정화통(마개)이 나를 향하게
+            grip.localPosition = new Vector3(0, -.03f, -.13f);
+            grip.localRotation = Quaternion.Euler(0, 180, 0); // 들었을 때 창·정화통이 나를 향하게 (마개를 보며 뺄 수 있게)
 
             var body = root.AddComponent<Rigidbody>();
             body.isKinematic = true; body.useGravity = false; body.mass = .4f;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0, 0, .02f); box.size = new Vector3(.26f, .32f, .30f);
+            box.center = new Vector3(0, -.02f, .01f); box.size = new Vector3(.30f, .39f, .32f);
             var grab = root.AddComponent<XRGrabInteractable>();
             ConfigureGrab(grab, box, grip);
             var info = root.AddComponent<EduInfo>();
             info.displayName = "화재 대피용 마스크 (훈련용)";
             info.howTo = "{hand} Grip으로 들기";
             info.heldHint = "";
-            info.reach = .2f;
+            info.reach = .22f;
             var mask = root.AddComponent<EscapeMask>();
-            mask.heldVisual = held.gameObject; mask.capsOffVisual = open.gameObject;
             root.AddComponent<EduLock>().message = "보관함 문을 먼저 여세요.";
 
-            mask.frontCap = Cap(root.transform, "FrontCap", "정화통 앞마개", new Vector3(0, cy, .153f), Quaternion.identity, capDisk, tabFront, frontCapMat, new Vector3(0, -.02f, .004f), new Vector3(.1f, .11f, .03f), grab, ringFront);
-            mask.backCap = Cap(root.transform, "BackCap", "정화통 뒷마개", new Vector3(0, cy, .077f), Quaternion.identity, capBack, tabBack, backCapMat, new Vector3(0, -.04f, -.002f), new Vector3(.1f, .15f, .03f), grab, null);
+            Vector3 CanPt(float z) => canPos + canRot * new Vector3(0, 0, z);
+            mask.frontCap = Cap(root.transform, "FrontCap", "정화통 앞마개", CanPt(L + .017f), canRot, capFront, tabFront, frontCapMat, new Vector3(0, -.025f, 0), new Vector3(.13f, .17f, .04f), grab, ringFront);
+            mask.backCap = Cap(root.transform, "BackCap", "정화통 뒷마개", CanPt(-.008f), canRot, capBack, tabBack, backCapMat, new Vector3(0, -.065f, 0), new Vector3(.08f, .09f, .03f), grab, null);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
             return "mask prefab saved " + AssetDatabase.GetAssetPath(prefab);
         }
-
-        // 참고사진(착용 모습) 기준의 은박 후드
-        static Transform BuildWornVisual(Transform parent, Material rimMat, Material rubber, Material red, Material strapMat)
-        {
-            var silver = EduMeshKit.Lit("Mask_Silver", new Color(.80f, .81f, .83f), .78f, .82f);
-            EduMeshKit.DoubleSided(silver);
-            var visorMat = EduMeshKit.Transparent("Mask_Visor", new Color(.86f, .84f, .55f, .30f), .97f);
-            EduMeshKit.DoubleSided(visorMat);
-
-            var hood = EduMeshKit.Save(HoodMesh(), "Mask_Hood");
-            var glass = EduMeshKit.Save(VisorGlass(), "Mask_Visor");
-            var gasket = EduMeshKit.Save(VisorGasket(), "Mask_VisorGasket");
-            var strap = EduMeshKit.Save(StrapBand(40, 320, StrapY, .024f, .009f), "Mask_Strap");
-            var neck = EduMeshKit.Save(EduMeshKit.Torus(new Vector3(0, -.115f, 0), .105f, .112f, .010f, 0, 360, 40, 8), "Mask_NeckSeal");
-            var dring = EduMeshKit.Save(EduMeshKit.Torus(Vector3.zero, .017f, .017f, .0028f, 0, 360, 20, 6), "Mask_DRing");
-
-            const float canLon = 24f, canY = -.068f;
-            var canPos = Surf(canLon, canY);
-            var canRot = Quaternion.LookRotation(Quaternion.Euler(0, 14, 0) * Vector3.forward, Vector3.up);
-            const float L = .072f, Rc = .044f;
-            var canBody = EduMeshKit.Save(Combine(
-                (EduMeshKit.Cylinder(new Vector3(0, 0, .004f), new Vector3(0, 0, L), Rc, 28), Matrix4x4.identity),
-                (EduMeshKit.Cylinder(new Vector3(0, 0, L - .012f), new Vector3(0, 0, L + .002f), Rc + .003f, 28), Matrix4x4.identity),
-                (EduMeshKit.Cylinder(new Vector3(0, 0, .010f), new Vector3(0, 0, .016f), Rc + .002f, 28), Matrix4x4.identity)
-            ), "Mask_Canister");
-            var finParts = new List<(Mesh, Matrix4x4)>();
-            for (int k = 0; k < 12; k++)
-                finParts.Add((EduMeshKit.Box(new Vector3(0, .026f, 0), new Vector3(.0045f, .026f, .007f)), Matrix4x4.TRS(new Vector3(0, 0, L + .003f), Quaternion.Euler(0, 0, k * 30), Vector3.one)));
-            var fins = EduMeshKit.Save(Combine(finParts.ToArray()), "Mask_CanisterFins");
-            var inlet = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, 0, L), new Vector3(0, 0, L + .004f), .011f, 16), "Mask_CanisterInlet");
-            var collar = EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, 0, -.016f), new Vector3(0, 0, .006f), .034f, 24, true, .040f), "Mask_CanisterCollar");
-
-            var w = new GameObject("State3_Worn (착용)").transform; w.SetParent(parent, false);
-            EduMeshKit.Part(w, "Hood_Aluminized", hood, silver);
-            EduMeshKit.Part(w, "Visor_Window", glass, visorMat);
-            EduMeshKit.Part(w, "Visor_Gasket", gasket, rimMat);
-            EduMeshKit.Part(w, "NeckSeal", neck, rubber);
-            EduMeshKit.Part(w, "Strap_Head", strap, strapMat);
-            foreach (var lon in new[] { 96f, -96f })
-            {
-                var d = EduMeshKit.Part(w, "Strap_DRing", dring, rubber);
-                var n = SurfNormal(lon, StrapY);
-                d.transform.localPosition = Surf(lon, StrapY) + n * .02f + Vector3.down * .006f;
-                d.transform.localRotation = Quaternion.LookRotation(Vector3.Cross(n, Vector3.up), Vector3.up) * Quaternion.Euler(90, 0, 0);
-            }
-            var can = new GameObject("Canister_Worn").transform; can.SetParent(w, false);
-            can.localPosition = canPos; can.localRotation = canRot;
-            EduMeshKit.Part(can, "Collar", collar, rubber);
-            EduMeshKit.Part(can, "Body", canBody, red);
-            EduMeshKit.Part(can, "FrontFins", fins, red);
-            EduMeshKit.Part(can, "Inlet", inlet, rubber);
-            return w;
-        }
-
-
         public static void ConfigureGrab(XRGrabInteractable grab, Collider col, Transform attach)
         {
             grab.colliders.Clear();

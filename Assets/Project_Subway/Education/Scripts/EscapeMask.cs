@@ -20,8 +20,8 @@ namespace SubwayEdu
         public EduPullPart backCap;
         public EduMaskVision vision;
         [Header("상태별 모습")]
-        [Tooltip("1) 들었을 때: 접힌 후드 + 마개 장착")] public GameObject heldVisual;
-        [Tooltip("2) 앞뒤 마개를 뺀 뒤 드러나는 흡입구·연결구")] public GameObject capsOffVisual;
+        [Tooltip("선택: 마개 장착 상태에서만 보일 부품")] public GameObject heldVisual;
+        [Tooltip("선택: 마개를 뺀 뒤에만 보일 부품")] public GameObject capsOffVisual;
 
         public UnityEvent onPickedUp = new UnityEvent();
         public UnityEvent onWorn = new UnityEvent();
