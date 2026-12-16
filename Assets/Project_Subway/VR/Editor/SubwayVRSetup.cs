@@ -80,7 +80,8 @@ public static class SubwayVRSetup
         unlocker.targets = platformUnlocks;
 
         BuildRig(root);
-        ConfigureSimulator();
+        ConfigureSimulator(false);
+        ConfigureQuest();
         ConfigureOpenXR();
         AddToBuildSettings();
 
@@ -405,23 +406,53 @@ public static class SubwayVRSetup
         if (!prefab) { Log("XR Rig prefab missing: " + RigPrefab); return; }
         var rig = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         rig.transform.SetPositionAndRotation(new Vector3(13.3f, .006f, 5.0f), Quaternion.Euler(0, 135, 0));
-        Log("XR Rig placed");
+        // Quest에서 바닥 기준 추적(Floor): 실제 키만큼 머리 높이가 잡힘. 지정 안 하면 런타임에 따라 머리가 바닥에 붙는 경우가 있음
+        var xrOrigin = rig.GetComponent<Unity.XR.CoreUtils.XROrigin>();
+        xrOrigin.RequestedTrackingOriginMode = Unity.XR.CoreUtils.XROrigin.TrackingOriginMode.Floor;
+        xrOrigin.CameraYOffset = 1.36144f; // Device 모드로 떨어질 때만 쓰이는 눈높이
+        PrefabUtility.RecordPrefabInstancePropertyModifications(xrOrigin);
+        Log("XR Rig placed (tracking origin: Floor)");
     }
 
-    public static string ConfigureSimulator()
+    public static string SimulatorOn() => ConfigureSimulator(true);
+    public static string SimulatorOff() => ConfigureSimulator(false);
+
+    [MenuItem("Tools/SubwayVR/XR 시뮬레이터 켜기 (헤드셋 없이 테스트)")]
+    static void MenuSimOn() => Debug.Log(ConfigureSimulator(true));
+
+    [MenuItem("Tools/SubwayVR/XR 시뮬레이터 끄기 (Quest로만 테스트)")]
+    static void MenuSimOff() => Debug.Log(ConfigureSimulator(false));
+
+    /// <summary>
+    /// Quest 실기기(Link 또는 APK) 기준 설정. 시뮬레이터가 켜져 있으면 실제 컨트롤러 입력과 겹치므로 기본은 끔.
+    /// </summary>
+    [MenuItem("Tools/SubwayVR/Quest 빌드 설정 적용")]
+    public static string ConfigureQuest()
+    {
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel32;
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        ConfigureOpenXR();
+        AssetDatabase.SaveAssets();
+        Log("Quest: minSdk 32, ARM64, IL2CPP, LandscapeLeft");
+        return report.ToString();
+    }
+
+    public static string ConfigureSimulator(bool on)
     {
         try
         {
             var type = typeof(XRInteractionManager).Assembly.GetType("UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.XRDeviceSimulatorSettings");
             var inst = type.GetProperty("Instance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.FlattenHierarchy).GetValue(null) as Object;
             var so = new SerializedObject(inst);
-            so.FindProperty("m_AutomaticallyInstantiateSimulatorPrefab").boolValue = true;
+            so.FindProperty("m_AutomaticallyInstantiateSimulatorPrefab").boolValue = on;
             so.FindProperty("m_AutomaticallyInstantiateInEditorOnly").boolValue = true;
             so.FindProperty("m_UseClassic").boolValue = false;
             so.FindProperty("m_SimulatorPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SimulatorPrefab);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(inst);
-            Log("Simulator settings: " + AssetDatabase.GetAssetPath(inst));
+            Log("Simulator " + (on ? "ON" : "OFF") + ": " + AssetDatabase.GetAssetPath(inst));
         }
         catch (Exception e) { Log("Simulator setup failed: " + e.Message); }
         AssetDatabase.SaveAssets();
