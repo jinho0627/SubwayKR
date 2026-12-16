@@ -242,11 +242,23 @@ namespace SubwayVR
             marker.GetComponent<Renderer>().material = mat;
         }
 
+        static Font koreanFont;
+        /// <summary>프로젝트에 포함한 Noto Sans KR (VR/Resources/Fonts). Quest APK에서도 한글이 깨지지 않음.</summary>
+        public static Font KoreanFont
+        {
+            get
+            {
+                if (!koreanFont) koreanFont = Resources.Load<Font>("Fonts/NotoSansKR");
+                if (!koreanFont) koreanFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                return koreanFont;
+            }
+        }
+
         Text MakeText(string name, int size, Color color, TextAnchor anchor, Vector2 offset)
         {
             var t = new GameObject(name, typeof(Text)).GetComponent<Text>();
             t.transform.SetParent(hud, false);
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.font = KoreanFont;
             t.fontSize = size;
             t.color = color;
             t.alignment = anchor;
