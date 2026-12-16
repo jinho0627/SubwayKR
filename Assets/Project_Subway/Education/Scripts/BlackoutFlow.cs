@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace SubwayEdu
 {
@@ -67,7 +67,7 @@ namespace SubwayEdu
         {
             switch (step)
             {
-                case Step.CallDriver: EduGuide.Objective("객차 끝 비상인터폰으로 기관사에게 상황을 알리세요. (덮개 열기 → 호출 버튼 누르기)"); break;
+                case Step.CallDriver: EduGuide.Objective("객차 끝 비상인터폰으로 기관사에게 상황을 알리세요. (앞면 호출 버튼을 Grip으로 누르기)"); break;
                 case Step.WaitDriver: EduGuide.Objective("기관사의 응답과 안내를 끝까지 들으세요."); break;
                 case Step.ReleaseDevice: EduGuide.Objective("안내에 따라 지정 출입문을 수동으로 여세요.\n하부 콕크 또는 상부 핸들 중 하나만 조작하면 됩니다."); break;
                 case Step.WaitAir: EduGuide.Objective("잠금이 풀렸습니다. 공기가 빠지는 동안 잠시 기다리세요."); break;

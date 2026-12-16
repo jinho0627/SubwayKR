@@ -294,31 +294,32 @@ namespace SubwayEdu.Tests
             yield return MoveBy(L, (L.ctl.position - ext.transform.position).normalized * .12f);
             yield return null;
             Check("안전핀 제거", ext.PinRemoved);
-            Check("핀 제거 후 자동 노즐 자세 + 같은 손이 계속 듦", ext.InUsePose && grab.isSelected && grab.interactorsSelecting[0] == (IXRSelectInteractor)R.nf);
+            Check("핀 제거 후에도 본체는 같은 손이 계속 듦", grab.isSelected && grab.interactorsSelecting[0] == (IXRSelectInteractor)R.nf);
             yield return Release(L);
-            // 다시 잡아도 사용 자세
-            yield return Release(R);
-            Check("Grip 놓으면 놓임", !grab.isSelected, grab.isSelected ? "[still by " + string.Join(",", grab.interactorsSelecting.Select(x => EduHand.LabelOf(x))) + $" R.has={R.nf.hasSelection} L.has={L.nf.hasSelection}]" : "");
-            yield return new WaitForSeconds(.3f);
-            yield return Grab(R, grab, "소화기 다시 잡기");
-            Check("다시 잡으면 노즐 자세", ext.InUsePose && grab.attachTransform == ext.useAttach);
-            // 조준: 서는 위치에서 노즐을 목표 아래쪽으로
+            Trigger(R, true); yield return null;
+            Check("노즐 안 잡으면 본체 손 Trigger로 분사 안 됨", !ext.Spraying);
+            Trigger(R, false);
+            // 반대 손(왼손)으로 호스 끝 노즐 잡기
+            yield return Grab(L, ext.nozzleGrip, "소화기 노즐 (반대 손)");
+            Check("노즐 잡으면 사용 상태 + 본체는 오른손", ext.InUsePose && grab.isSelected && grab.interactorsSelecting[0] == (IXRSelectInteractor)R.nf);            // 조준: 서는 위치에서 노즐을 목표 아래쪽으로
             var dir = (aimPoint - (standAt + Vector3.up * 1.1f)).normalized;
-            PlaceHand(R, standAt + Vector3.up * 1.1f, Quaternion.LookRotation(dir));
+            PlaceHand(L, standAt + Vector3.up * 1.1f, Quaternion.LookRotation(dir));
             yield return null;
             // 빗나간 조준: 진압값 안 쌓임
             var wrong = Quaternion.LookRotation(Quaternion.Euler(0, 50, 0) * dir);
-            PlaceHand(R, standAt + Vector3.up * 1.1f, wrong);
-            Trigger(R, true);
+            PlaceHand(L, standAt + Vector3.up * 1.1f, wrong);
+            Trigger(L, true);
             yield return new WaitForSeconds(.8f);
             Check("빗나간 조준은 진압 안 됨", ext.Spraying && ext.SprayedOnTarget < .01f, $"sprayed={ext.SprayedOnTarget:F2}");
             yield return Shot("spray_" + SceneManager.GetActiveScene().name);
-            PlaceHand(R, standAt + Vector3.up * 1.1f, Quaternion.LookRotation(dir));
+            PlaceHand(L, standAt + Vector3.up * 1.1f, Quaternion.LookRotation(dir));
             float t = 0;
             while (!target.Done && t < 12) { t += Time.deltaTime; yield return null; }
             Check("목표 조준 분사로 완료", target.Done, $"t={t:F1}s");
-            Trigger(R, false); yield return null;
+            Trigger(L, false); yield return null;
             Check("Trigger 놓으면 분사 정지", !ext.Spraying);
+            yield return Release(L);
+            Check("노즐 놓으면 사용 상태 해제", !ext.InUsePose);
         }
 
         // ---------------- 연습 ----------------
@@ -364,10 +365,8 @@ namespace SubwayEdu.Tests
             Check("텔레포트 이동", Vector3.Distance(origin.position, carEnd.transform.position) < .3f, origin.position.ToString());
 
             // 인터폰
-            yield return Grab(R, f.intercom.callButton, "호출 버튼 누르기 (덮개 닫힘)");
-            yield return Release(R);
-            Check("덮개가 닫혀 있으면 호출 안 됨", !f.intercom.Calling && !f.intercom.Finished);
-            yield return OpenCover(R, f.intercom.cover, "인터폰 덮개", -80);
+
+
             yield return Grab(R, f.intercom.callButton, "인터폰 호출 버튼");
             yield return Release(R);
             Look(f.intercom.transform.position);
@@ -487,7 +486,6 @@ namespace SubwayEdu.Tests
             Check("기관사 안내 전엔 덮개 안 열림", !f.devices[1].cover.Completed);
             yield return Release(R);
             Place(new Vector3(13.3f, .02f, 14.6f), 0);
-            yield return OpenCover(R, f.intercom.cover, "인터폰 덮개", -80);
             yield return Grab(R, f.intercom.callButton, "인터폰 호출 버튼");
             yield return Release(R);
             Look(f.intercom.transform.position);

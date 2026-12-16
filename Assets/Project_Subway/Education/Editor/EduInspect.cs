@@ -139,5 +139,18 @@ namespace SubwayEdu.EditorTools
                 sb.AppendLine($"Modality L={(m.leftController ? m.leftController.name + ":" + m.leftController.activeSelf : "null")} R={(m.rightController ? m.rightController.name + ":" + m.rightController.activeSelf : "null")} LH={(m.leftHand ? m.leftHand.name : "null")} RH={(m.rightHand ? m.rightHand.name : "null")}");
             System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", sb.ToString());
             return "ok";
+        }    public static string ExtDump()
+        {
+            var sb = new System.Text.StringBuilder();
+            var t = UnityEngine.GameObject.Find("Extinguisher");
+            foreach (var x in t.GetComponentsInChildren<UnityEngine.Transform>(true))
+            {
+                var r = x.GetComponent<UnityEngine.Renderer>();
+                sb.AppendLine($"{x.name} parent={x.parent.name} lp={t.transform.InverseTransformPoint(x.position).ToString("F3")} " + (r ? "bounds(local)=" + t.transform.InverseTransformPoint(r.bounds.min).ToString("F3") + ".." + t.transform.InverseTransformPoint(r.bounds.max).ToString("F3") : ""));
+            }
+            var ic = UnityEngine.GameObject.Find("EmergencyIntercom");
+            if (ic) foreach (var x in ic.GetComponentsInChildren<UnityEngine.Transform>(true)) sb.AppendLine($"IC {x.name} parent={x.parent.name} pos={x.position.ToString("F3")}");
+            System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", sb.ToString());
+            return "ok";
         }}
 }

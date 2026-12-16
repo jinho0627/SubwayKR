@@ -597,19 +597,15 @@ namespace SubwayEdu.EditorTools
             var outer = PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject);
             if (outer) PrefabUtility.UnpackPrefabInstance(outer, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
             ClearStatic(t.gameObject);
+            // 덮개 없이 앞면 호출 버튼을 바로 누른다 (사용자 요청). 덮개는 닫힌 앞판 모양으로만 남는다.
             var cp = t.Find("CoverPivot");
-            var cover = Constrained(cp, EduConstrained.Mode.Rotate, Vector3.up, -110, 0, -70, false,
-                cp.Find("Cover/Enamel").GetComponent<Collider>(), cp.Find("Cover/Handle").GetComponent<Collider>());
-            Info(cover, "비상인터폰 덮개", "{hand} Grip으로 왼쪽 손잡이를 잡고 옆으로 열기", "", .2f);
-            // 호출 버튼은 덮개 안쪽(본체)에 둔다: 덮개를 열어야 누를 수 있다
-            var btn = cp.Find("Cover/CallButton"); var ring = cp.Find("Cover/Ring");
-            foreach (var x in new[] { btn, ring }) { x.SetParent(t, true); x.position = new Vector3(x.position.x, x.position.y, 15.806f); }
-            var bcol = btn.GetComponent<BoxCollider>();
+            foreach (var col in cp.GetComponentsInChildren<Collider>(true)) col.enabled = false;
+            var btn = cp.Find("Cover/CallButton");
+            var bcol = btn.GetComponent<BoxCollider>(); bcol.enabled = true; bcol.size = Vector3.Max(bcol.size * 1.6f, new Vector3(.05f, .05f, .03f));
             var simple = btn.gameObject.AddComponent<XRSimpleInteractable>();
             simple.colliders.Clear(); simple.colliders.Add(bcol);
-            Info(simple, "인터폰 호출 버튼", "{hand} Grip으로 누르기", "", .15f);
-            var dev = t.gameObject.AddComponent<IntercomDevice>();
-            dev.cover = cover; dev.callButton = simple; dev.buttonCap = btn;
+            Info(simple, "인터폰 호출 버튼", "{hand} Grip으로 누르기", "", .15f);            var dev = t.gameObject.AddComponent<IntercomDevice>();
+            dev.cover = null; dev.callButton = simple; dev.buttonCap = btn;
             var sp = t.gameObject.AddComponent<AudioSource>(); sp.playOnAwake = false; sp.spatialBlend = .8f; sp.maxDistance = 8;
             dev.speaker = sp;
             switch (kind)
@@ -657,23 +653,33 @@ namespace SubwayEdu.EditorTools
             pin.partName = "안전핀"; pin.owner = grab; pin.pullDistance = .06f; pin.ownerNotHeldMessage = "소화기 본체를 먼저 다른 손으로 드세요.";
             Info(pin, "소화기 안전핀", "소화기를 든 반대 손 {hand} Grip으로 링을 잡아 당기기", "", .12f);
 
-            // 사용 자세: 본체를 든 손이 노즐을 잡는 위치 (본체는 손 아래쪽에 매달려 시야를 가리지 않음)
-            var use = new GameObject("UseAttach").transform; use.SetParent(t, false);
-            use.localPosition = new Vector3(0, .62f, -.07f);
-            var useHose = new GameObject("UseHose").transform; useHose.SetParent(t, false);
+            // 두 손 사용: 반대 손으로 호스 끝 노즐을 잡으면 노즐이 그 손을 따라가고 호스(LineRenderer)가 늘어난다
             var hoseMat = EduMeshKit.Lit("Ext_Hose", new Color(.05f, .05f, .05f), .3f);
             var nozzleMat = EduMeshKit.Lit("Ext_Nozzle", new Color(.15f, .15f, .16f), .5f, .3f);
-            EduMeshKit.Part(useHose, "Hose", EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(-.055f, .47f, 0), new Vector3(0, .615f, -.03f), .011f, 10), "Ext_UseHose"), hoseMat);
-            EduMeshKit.Part(useHose, "Nozzle", EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, .62f, -.05f), new Vector3(0, .62f, .07f), .014f, 12, true, .009f), "Ext_UseNozzle"), nozzleMat);
-            var tip = new GameObject("NozzleTip").transform; tip.SetParent(t, false); tip.localPosition = new Vector3(0, .62f, .075f);
+            var storedNozzle = t.Find("Hose/Nozzle");
+            var ng = new GameObject("NozzleGrip").transform; ng.SetParent(t, false);
+            ng.position = storedNozzle ? storedNozzle.GetComponent<Renderer>().bounds.center : t.TransformPoint(new Vector3(-.097f, .146f, -.014f));
+            var ngc = ng.gameObject.AddComponent<SphereCollider>(); ngc.radius = .06f;
+            var nozzleGrip = ng.gameObject.AddComponent<XRSimpleInteractable>();
+            nozzleGrip.colliders.Clear(); nozzleGrip.colliders.Add(ngc);
+            Info(nozzleGrip, "소화기 노즐 (호스 끝)", "본체를 든 반대 손 {hand} Grip으로 잡고, 그 손 Trigger로 분사", "", .15f);
+            // 손에 드는 노즐 (본체가 아닌 고정된 부모 아래: 손 위치를 그대로 따라감)
+            var held = new GameObject("HeldNozzle (손에 든 노즐)").transform; held.SetParent(t.parent, false);
+            EduMeshKit.Part(held, "Nozzle", EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, 0, -.11f), new Vector3(0, 0, .04f), .016f, 12, true, .009f), "Ext_HeldNozzle"), nozzleMat);
+            EduMeshKit.Part(held, "Grip", EduMeshKit.Save(EduMeshKit.Cylinder(new Vector3(0, 0, -.11f), new Vector3(0, 0, -.06f), .022f, 12), "Ext_HeldNozzleGrip"), hoseMat);
+            var tip = new GameObject("NozzleTip").transform; tip.SetParent(held, false); tip.localPosition = new Vector3(0, 0, .045f);
+            var hr = new GameObject("HoseRoot").transform; hr.SetParent(t, false); hr.localPosition = new Vector3(-.04f, .417f, 0);
+            var line = held.gameObject.AddComponent<LineRenderer>();
+            line.sharedMaterial = hoseMat; line.widthMultiplier = .022f; line.numCapVertices = 3; line.useWorldSpace = true;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             var tool = t.gameObject.AddComponent<ExtinguisherTool>();
-            tool.pin = pin; tool.carryAttach = t.Find("GripAnchor"); tool.useAttach = use; tool.nozzleTip = tip;
-            tool.storedHose = t.Find("Hose").gameObject; tool.useHose = useHose.gameObject;
+            tool.pin = pin; tool.carryAttach = t.Find("GripAnchor"); tool.nozzleTip = tip;
+            tool.storedHose = t.Find("Hose").gameObject;
+            tool.nozzleGrip = nozzleGrip; tool.heldNozzle = held; tool.hoseLine = line; tool.hoseRoot = hr;
             tool.powder = Powder(tip);
             var sa = tip.gameObject.AddComponent<AudioSource>(); sa.playOnAwake = false; sa.spatialBlend = .7f; sa.volume = .45f;
             tool.sprayAudio = sa;
-            useHose.gameObject.SetActive(false);
             return tool;
         }
 

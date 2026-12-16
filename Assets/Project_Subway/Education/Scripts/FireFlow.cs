@@ -6,7 +6,7 @@ namespace SubwayEdu
     /// <summary>
     /// 챕터 2 — 작은 초기 화재 진압과 대피.
     /// 열차문·스크린도어는 처음부터 열려 있다. 역사 조명은 이미 꺼져 있고 화염 빛이 일부를 밝힌다.
-    /// 소화기를 열차 안에서 먼저 확보 → 승강장 → 보관함 마스크 착용 → 핀 제거·노즐 자세 → 진압 → 소화기 내려놓기 → 손전등 → 대피.
+    /// 소화기를 열차 안에서 먼저 확보 → 승강장 → 보관함 마스크 착용 → 핀 제거·반대 손 노즐 → 진압 → 소화기 내려놓기 → 손전등 → 대피.
     /// 순서를 일부 바꿔도(예: 핀 먼저 제거) 막히지 않도록, 매 단계 '아직 안 한 첫 번째 항목'을 목표로 보여준다.
     /// 시간 제한·중독·산소·체력 수치와 강제대피 분기는 없다.
     /// </summary>
@@ -90,7 +90,7 @@ namespace SubwayEdu
                 case Step.GoPlatform: EduGuide.Objective("열린 출입문으로 승강장에 나가세요."); break;
                 case Step.WearMask: EduGuide.Objective("승강장 오른쪽 끝 벽의 비상용품함(파란 유리문)에서 마스크를 꺼내 앞뒤 마개를 제거하고 착용하세요.\n(소화기는 바닥에 내려놓거나 반대 손으로 옮겨도 됩니다)"); break;
                 case Step.PullPin: EduGuide.Objective("소화기를 들고 반대 손으로 안전핀을 당겨 빼세요."); break;
-                case Step.Extinguish: EduGuide.Objective("퇴로(계단)를 등지고 바닥 표시 위치에서 불의 아래쪽을 향해 Trigger로 분사하세요."); break;
+                case Step.Extinguish: EduGuide.Objective("반대 손으로 호스 끝 노즐을 잡고, 퇴로(계단)를 등진 채 바닥 표시 위치에서 불의 아래쪽을 향해 노즐 손 Trigger로 분사하세요."); break;
                 case Step.PutDown: EduGuide.Objective("불이 꺼졌습니다. 소화기를 내려놓으세요. (Grip 놓기)"); break;
                 case Step.Flashlight: EduGuide.Objective("계단 옆 비상조명등함을 열고 손전등을 켜세요."); break;
                 case Step.Evacuate: EduGuide.Objective("손전등으로 계단을 비추며 유도등을 따라 계단 위 대피 지점까지 이동하세요."); break;
