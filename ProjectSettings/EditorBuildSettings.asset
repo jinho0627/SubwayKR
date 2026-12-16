@@ -11,6 +11,15 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Project_Subway/Scenarios/Scenes/Scenario_01_Smoke.unity
+    guid: 3bc4f26cc299581439b36042dc7735e3
+  - enabled: 1
+    path: Assets/Project_Subway/Scenarios/Scenes/Scenario_02_SmallFire.unity
+    guid: 0153cbefb5961eb42b2688e1d3fde756
+  - enabled: 1
+    path: Assets/Project_Subway/Scenarios/Scenes/Scenario_03_LargeFire_Tunnel.unity
+    guid: b21c713e2870f5d4a850740f2de52fec
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
