@@ -1,0 +1,50 @@
+2026-12-16 오전 11:25:24
+User scene Assets/Project_Subway/Scenes/Subway_Environment.unity dirty=True
+Prefabs ready
+Divider_2 original triangles 3104 cut triangles 3420
+Vent_2 original triangles 240 cut triangles 476
+Opening 2 (14.2220, 0.0840, 3.6606) ... (14.5780, 0.3110, 3.9056)
+Divider_1 original triangles 3104 cut triangles 3420
+Vent_1 original triangles 240 cut triangles 476
+Opening 1 (14.2220, 0.0840, -3.6094) ... (14.5780, 0.3110, -3.3644)
+Divider_3 original triangles 3104 cut triangles 3420
+Vent_3 original triangles 240 cut triangles 476
+Opening 3 (14.2220, 0.0840, 10.9552) ... (14.5780, 0.3110, 11.2002)
+Vent_3_End original triangles 476 cut triangles 274
+EndWall_polySurface1383 original triangles 844 cut triangles 841
+EndWall_polySurface1392 original triangles 686 cut triangles 812
+Saved Assets/Project_Subway/Scenes/Subway_Environment_Revision.unity
+Reopened Assets/Project_Subway/Scenes/Subway_Environment_Revision.unity dirty=False
+SeatCock 3
+ArrowPlate 3
+EmergencyDial 3
+LeverPivot 3
+HingePivot 3
+HandlePivot 3
+CoverPivot 3
+RecessedExtinguisher 1
+Extinguisher 1
+RetainingStrap 1
+EmergencyIntercom 1
+PlatformScreenDoors 3
+DoorCock 0
+ExtinguisherStation 0
+Missing scripts 0
+Missing meshes/materials 0
+(14.4000, 0.1975, 3.7166) Assets/Project_Subway/Revision/Prefabs/SeatCock.prefab
+(14.7650, 0.2270, 3.5520) Assets/Project_Subway/Revision/Prefabs/ArrowPlate.prefab
+(14.7690, 1.5950, 3.5370) Assets/Project_Subway/Revision/Prefabs/EmergencyDial.prefab
+(14.4000, 0.1975, -3.5534) Assets/Project_Subway/Revision/Prefabs/SeatCock.prefab
+(14.7650, 0.2270, -3.7180) Assets/Project_Subway/Revision/Prefabs/ArrowPlate.prefab
+(14.7690, 1.5950, -3.7330) Assets/Project_Subway/Revision/Prefabs/EmergencyDial.prefab
+(14.4000, 0.1975, 11.0112) Assets/Project_Subway/Revision/Prefabs/SeatCock.prefab
+(14.7650, 0.2270, 10.8466) Assets/Project_Subway/Revision/Prefabs/ArrowPlate.prefab
+(14.7690, 1.5950, 10.8316) Assets/Project_Subway/Revision/Prefabs/EmergencyDial.prefab
+(14.2900, 0.0060, 15.8620) Assets/Project_Subway/Revision/Prefabs/RecessedExtinguisher.prefab
+Extinguisher extents inside wall 0.045 to 0.216 m
+Access area external collider bounds: 
+Access area blocker count 0
+Hidden end seat 1
+Closed pivots 12
+Capture complete
+Restored Assets/Project_Subway/Scenes/Subway_Environment.unity dirty=True

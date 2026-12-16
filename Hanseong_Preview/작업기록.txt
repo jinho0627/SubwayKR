@@ -1,0 +1,41 @@
+한성역 | 지하철 VR 환경 제작 기록
+2026.12.16   Unity 6000.3.22f1   URP 17.3.0
+
+■ 열어 볼 곳
+SubwayVR 프로젝트의 Assets/Project_Subway/Scenes/Subway_Environment.unity
+작업 씬을 열면 기본 카메라에서 승강장, 열차와 계단이 보인다. 문은 닫힌 상태다. 객차를 살펴볼 때는 Scene 뷰에서 EmergencyIntercom 등을 선택하고 F를 누르면 된다.
+원본 Assets/Train_ALL/Train_Scene.unity와 Train_ALL 자산은 유지했다. 작업 씬도 원본 FBX와 일부 재질 맵을 참조하므로 팀 작업 시 Train_ALL을 함께 유지한다. Packages와 XR 설정은 바꾸지 않았다.
+
+■ 반영한 자료
+01, 02  객차 끝 창틀 옆 고정판에 미색 SOS 인터폰을, 연결문 반대편 하단에 소화기와 거치대를 배치했다.
+03  세 출입구의 고정 벽 하단에 상단 경첩 방식의 비상콕크함을 배치했다.
+04  적색 함체, 투명 아크릴, 개별 조명등 3개와 거치대를 구성했다.
+05  은색 프레임과 유리, 노란 점자블록, 주황색 노선 띠와 역명판을 구성했다. 한성역, 역 번호와 주변 역명은 가상 설정이다.
+06, 07  원본 객차의 메시와 배치는 유지하고 좌석의 천 무늬를 살린 청록빛 파랑, 회백색 내장재, 회색 바닥과 중성 조명을 적용했다. 승강장에서 객차 벽이 사라지지 않도록 작업 재질의 양면 표시와 투명 영역 처리를 조정했다.
+신규 메시, 표지와 표면 질감은 직접 제작했다. 첨부 사진은 외형 참고용으로 사용했다. 소화전은 첨부 참고자료의 구성 설명을 바탕으로 만든 일반적인 교육용 모형이다. 특정 노선의 실제 설치 규격이나 안전 절차를 재현한 것은 아니다.
+원본 열차 출처  https://booth.pm/ja/items/7018252
+설비 참고  https://www.ictr.or.kr/main/safety/subway/emergency.jsp
+소화전 참고  https://www.ictr.or.kr/main/safety/subway/equipment_fireplug.jsp
+승강장안전문 참고  https://www.djtc.kr/kor/page.do?menuIdx=444
+
+■ 프리팹 7종과 기능 연결 지점
+Assets/Project_Subway/Prefabs/
+EmergencyIntercom — CoverPivot, Cover, Handle, Speaker, CallButton, PressPoint
+ExtinguisherStation — Bracket과 Extinguisher 분리. ExtinguisherBody, GripAnchor, Lever, SafetyPin, Hose, Nozzle
+DoorCock — Frame, HingePivot, Cover, CockHandle, InstructionLabel
+PlatformScreenDoors — Frame, FixedGlass, HeaderPanel, DoorLeft, DoorRight, 각 문짝의 TracksideHandle과 WarningLabels. 좌우 이동축은 프리팹 루트 로컬 X.
+IndoorHydrant — Door 왼쪽 경첩 기준, Handle, AlarmButton, PressPoint, HoseStorage, Valve, Nozzle
+EmergencyLightCabinet — PanelPivot, FrontAcrylicPanel, LampMounts와 Lamp_01~03
+PortableLamp — 램프별 Body, Lens, Switch, GripAnchor
+그 외 Materials, Textures, Meshes, Editor 폴더는 모두 Assets/Project_Subway 아래에 있다. 계단과 상단 출구는 씬의 Exit stair 아래에 두었고 ExitLeft, ExitRight와 Push rail을 분리했다.
+
+■ 다음 기능 작업 전 참고
+승강장 쪽은 열차의 +X 방향이다. 기존 열차문은 Door/polySurface1240 한 메시 안에 좌우 형상이 함께 있다. 유리는 Wall_GP/Door_Window이다. 반대편은 polySurface1310과 별도 창이다. 열차문 분리나 동작 구현은 보류했다.
+세 출입구의 닫힌 중심 Z는 약 -4.72703, 2.54304, 9.83757m이다. 새 스크린도어의 중심 Z는 -4.727, 2.543, 9.8376m이다. 실측값과 부품 수는 Build.txt에 있다.
+원본은 실내 중심 모델이다. 선로 쪽에서 본 일부 끝단, 하부와 좌석 뒤편은 완성된 외장 모델과 다르다. 열차 형상 추가 및 재설계는 하지 않았다.
+문·함체 개폐, XR 잡기와 버튼 작동, 화재·훈련 판정, 이동 기능과 Quest 실기 성능 검증은 진행하지 않았다. 콜라이더는 기본 배치 상태이며 실제 이동·개폐를 연결할 때 기존 열차의 충돌체와 함께 점검한다.
+
+■ 재생성 및 기록
+결과를 볼 때는 별도 실행이 필요 없다. Tools > Hanseong의 Capture views로 실제 카메라 화면을 다시 저장할 수 있다. 19번은 내부 검수를 위해 소화전 문만 촬영 시 숨겼으며 저장된 씬은 닫혀 있다.
+Rebuild generated environment는 원본에서 작업 씬과 생성 프리팹을 다시 만든다. 같은 설비가 누적되지 않는다. 이후 팀에서 직접 편집한 씬과 프리팹은 재생성 전에 따로 보관해야 한다. 원본 씬과 생성 씬 둘 중 하나만 저장된 편집 상태에서 실행한다.
+Unity 프로젝트 루트의 Hanseong_Preview에 PNG와 검수 수치를 저장했다.

@@ -1,0 +1,45 @@
+2026-12-16 오전 5:58:26
+Train meshes: 281
+Train door polySurface1240 (14.85426, 1.16245, 9.83757) (0.16086, 2.32137, 1.65661)
+Train door polySurface1240 (14.85426, 1.16245, -4.72703) (0.16086, 2.32137, 1.65661)
+Train door polySurface1310 (11.68643, 1.16645, 9.85997) (0.16086, 2.32137, 1.65661)
+Train door polySurface1310 (11.66917, 1.16645, -4.72703) (0.16086, 2.32137, 1.65661)
+Train door polySurface1310 (11.68643, 1.16645, 2.57495) (0.16086, 2.32137, 1.65661)
+Train door polySurface1240 (14.85426, 1.17045, 2.54304) (0.16086, 2.32137, 1.65661)
+Car saved
+Equipment saved
+Environment saved
+Reopened Assets/Project_Subway/Scenes/Subway_Environment.unity | renders 901 missing materials 0 invalid meshes 0
+CHECK Assets/Project_Subway/Scenes/Subway_Environment.unity dirty=False
+PlatformScreenDoors = 3
+DoorLeft = 3
+DoorRight = 3
+DoorCock = 3
+HingePivot = 3
+CockHandle = 3
+CallButton = 1
+Extinguisher = 1
+Lever = 1
+SafetyPin = 1
+Hose = 1
+Nozzle = 2
+IndoorHydrant = 1
+HoseStorage = 1
+Valve = 1
+EmergencyLightCabinet = 1
+FrontAcrylicPanel = 1
+Lamp_01 = 1
+Lamp_02 = 1
+Lamp_03 = 1
+PanelPivot = 1
+GripAnchor = 5
+PressPoint = 2
+Alignment: train (14.85426, 1.16245, 9.83757) / PSD (15.15900, 0.00580, 9.83760) / centre delta = 0.000032 m
+Alignment: train (14.85426, 1.16245, -4.72703) / PSD (15.15900, 0.00580, -4.72700) / centre delta = 0.000031 m
+Alignment: train (14.85426, 1.17045, 2.54304) / PSD (15.15900, 0.00580, 2.54300) / centre delta = 0.000038 m
+Floor Y = 0.005768 platform Y = 0.005800
+Colliders = 204 / Rigidbody = 0 / Cameras = 1
+Steps = 18
+Missing scripts = 0
+Portable lamp connections: Assets/Project_Subway/Prefabs/PortableLamp.prefab, Assets/Project_Subway/Prefabs/PortableLamp.prefab, Assets/Project_Subway/Prefabs/PortableLamp.prefab
+Capture complete
