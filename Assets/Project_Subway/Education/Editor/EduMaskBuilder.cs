@@ -255,7 +255,7 @@ namespace SubwayEdu.EditorTools
             var hood = EduMeshKit.Save(HoodMesh(), "Mask_Hood");
             var glass = EduMeshKit.Save(VisorGlass(), "Mask_Visor");
             var gasket = EduMeshKit.Save(VisorGasket(), "Mask_VisorGasket");
-            var strap = EduMeshKit.Save(StrapBand(30, 330, StrapY, .022f, .010f), "Mask_Strap");
+            var strap = EduMeshKit.Save(StrapBand(0, 360, StrapY, .022f, .010f), "Mask_Strap");
             var neck = EduMeshKit.Save(EduMeshKit.Torus(new Vector3(0, -.195f, 0), .095f, .10f, .011f, 0, 360, 40, 8), "Mask_NeckSeal");
             var dring = EduMeshKit.Save(EduMeshKit.Torus(Vector3.zero, .022f, .022f, .0032f, 0, 360, 22, 6), "Mask_DRing");
             var tabStrap = EduMeshKit.Save(EduMeshKit.Box(Vector3.zero, new Vector3(.018f, .03f, .006f)), "Mask_RingTab");

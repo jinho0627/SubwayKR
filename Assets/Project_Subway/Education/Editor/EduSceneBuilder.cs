@@ -756,6 +756,7 @@ namespace SubwayEdu.EditorTools
             tg.GetComponent<RectTransform>().sizeDelta = rt.sizeDelta - new Vector2(16, 8);
             var t = tg.GetComponent<TMPro.TextMeshProUGUI>();
             t.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = size >= 30 ? 40 : 32;
             t.font = EduFont.Get(); t.fontSize = size >= 30 ? 40 : 32; t.alignment = TMPro.TextAlignmentOptions.Center; t.color = Color.white; t.text = text; t.raycastTarget = false;
         }
 
@@ -939,6 +940,39 @@ namespace SubwayEdu.EditorTools
                     var r = t.GetComponent<Renderer>(); if (!r) continue;
                     r.sharedMaterials = r.sharedMaterials.Select(m => EmissiveCopy(m)).ToArray();
                 }
+            // 소화전·발신기 위치 표시등은 비상전원으로 항상 켜져 있다 (빨간 발광 + 작은 빨간 빛)
+            var redLamp = UnlitLamp("Edu_HydrantIndicator_On", new Color(1f, .16f, .1f)); // 조명과 상관없이 항상 밝은 빨강
+            int lamps = 0;
+            foreach (var t in All().Where(t => ((t.name == "Indicator" || t.name == "Indicator cap") && HasAncestor(t, "IndoorHydrant")) || HasAncestor(t, "IndicatorLamp")).ToArray())
+            {
+                var r = t.GetComponent<Renderer>(); if (!r) continue;
+                r.sharedMaterials = r.sharedMaterials.Select(_ => redLamp).ToArray();
+                if (t.name != "Indicator") continue; // 빛은 표시등마다 하나만
+                // 원본 표시등 앞에 빛나는 렌즈 원판을 덧붙인다 (원본 메시는 어둡게 보임)
+                var capR = t.parent.Find("Indicator cap") ? t.parent.Find("Indicator cap").GetComponent<Renderer>() : r;
+                var outDir = (capR.bounds.center - t.parent.Find("Annunciator").GetComponent<Renderer>().bounds.center); outDir = Vector3.ProjectOnPlane(outDir, Vector3.up).normalized;
+                // 표시등 앞을 가리는 가장 바깥 면(앞판) 위치를 찾아 그 바로 앞에 렌즈를 둔다
+                float front = Vector3.Dot(capR.bounds.max, outDir) > Vector3.Dot(capR.bounds.min, outDir) ? Vector3.Dot(capR.bounds.max, outDir) : Vector3.Dot(capR.bounds.min, outDir);
+                var cc = capR.bounds.center;
+                foreach (var rr in t.parent.GetComponentsInChildren<Renderer>())
+                {
+                    var b = rr.bounds; var side = Vector3.Cross(Vector3.up, outDir);
+                    bool covers = cc.y > b.min.y && cc.y < b.max.y && Mathf.Abs(Vector3.Dot(cc - b.center, side)) < Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(side.x), 0, Mathf.Abs(side.z))));
+                    var door = t.parent.Find("Door");
+                    if (!covers || (door && rr.transform.IsChildOf(door)) || rr.name == "Annunciator" && false) continue;
+                    front = Mathf.Max(front, Mathf.Max(Vector3.Dot(b.min, outDir), Vector3.Dot(b.max, outDir)));
+                }
+                var lensC = cc + outDir * (front - Vector3.Dot(cc, outDir) + .002f);
+                Log($"indicator lens front offset {front - Vector3.Dot(cc, outDir):F3}");
+                var lens = new GameObject("IndicatorLens_On (표시등 켜짐)").transform; lens.SetParent(t.parent, true);
+                lens.position = lensC; lens.rotation = Quaternion.LookRotation(outDir);
+                EduMeshKit.Part(lens, "Lens", EduMeshKit.Save(EduMeshKit.Cylinder(Vector3.zero, new Vector3(0, 0, .006f), .05f, 24), "Edu_IndicatorLens"), redLamp);
+                var lg = new GameObject("IndicatorGlow (표시등)", typeof(Light)); lg.transform.SetParent(t.name == "Indicator" ? t : t.parent, false);
+                lg.transform.position = r.bounds.center;
+                var ll = lg.GetComponent<Light>(); ll.type = LightType.Point; ll.range = .8f; ll.intensity = .45f; ll.color = new Color(1f, .15f, .1f); ll.shadows = LightShadows.None;
+                lamps++;
+            }
+            Log($"indicator lamps on {lamps}");
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = fire ? new Color(.03f, .028f, .03f) : new Color(.022f, .024f, .03f);
             RenderSettings.reflectionIntensity = .15f;
@@ -948,6 +982,19 @@ namespace SubwayEdu.EditorTools
             var l2 = g.GetComponent<Light>(); l2.type = LightType.Point; l2.range = 3.2f; l2.intensity = .8f; l2.color = new Color(.3f, 1f, .45f); l2.shadows = LightShadows.None;
             Label(edu, "비상구 ↑ 계단으로", new Vector3(20.62f, 2.45f, 2.54f), 90, .9f, 40, new Color(.0f, .55f, .2f, 1));
         }
+
+        static Material UnlitLamp(string name, Color c)
+        {
+            string path = EduMeshKit.MatDir + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var sh = Shader.Find("Universal Render Pipeline/Unlit");
+            if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+            m.shader = sh; m.SetColor("_BaseColor", c); m.SetFloat("_Cull", 0);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static bool HasAncestor(Transform t, string name) { for (var p = t; p; p = p.parent) if (p.name == name) return true; return false; }
 
         static Material EmissiveCopy(Material m)
         {

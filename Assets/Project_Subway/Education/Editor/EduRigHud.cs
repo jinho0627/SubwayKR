@@ -97,7 +97,7 @@ namespace SubwayEdu.EditorTools
                 // 열차 안 천장에 포물선이 막히지 않도록 직선 레이 (최대 15m)
                 rig.teleportRay.lineType = XRRayInteractor.LineType.StraightLine;
                 rig.teleportRay.maxRaycastDistance = 15f;
-                rig.teleportRay.raycastTriggerInteraction = QueryTriggerInteraction.Collide;
+                rig.teleportRay.raycastTriggerInteraction = QueryTriggerInteraction.Ignore;
                 if (!teleport) { Object.DestroyImmediate(leftTp.gameObject); rig.teleportRay = null; }
             }
 
@@ -108,7 +108,8 @@ namespace SubwayEdu.EditorTools
             turn.enableTurnAround = false;
             turn.leftHandTurnInput.inputSourceMode = XRInputValueReader.InputSourceMode.Unused;
             // 오른쪽 스틱 위·아래: 시야 위·아래 (사용자 요청), 스틱 누르면 수평 복귀
-            var pitch = go.AddComponent<EduPitch>(); pitch.turn = turn; pitch.speed = turnSpeed * .75f;
+            var pitch = go.AddComponent<EduPitch>(); pitch.turn = turn; pitch.yawSpeed = 120f; pitch.speed = 90f; turn.enabled = false; // 오른쪽 스틱 = 자유 시야 (EduPitch)
+            go.AddComponent<EduPosture>(); // A 점프, B 앉기
             go.AddComponent<EduInputProbe>(); // 실기기 점검 기록 (Editor.log)
             // 이동: 왼쪽 스틱, 머리 기준
             var move = go.GetComponentInChildren<ContinuousMoveProvider>(true);
@@ -191,6 +192,9 @@ namespace SubwayEdu.EditorTools
             t.fontStyle = style == FontStyle.Bold ? TMPro.FontStyles.Bold : TMPro.FontStyles.Normal;
             t.textWrappingMode = TMPro.TextWrappingModes.Normal; t.overflowMode = TMPro.TextOverflowModes.Overflow;
             t.richText = true; t.raycastTarget = false; t.text = "";
+            // 글이 길면 칸 안에 들어가도록 글자 크기를 자동으로 줄인다 (창 밖으로 넘치지 않게)
+            t.enableAutoSizing = true; t.fontSizeMax = fontSize; t.fontSizeMin = Mathf.Round(fontSize * .55f);
+            t.overflowMode = TMPro.TextOverflowModes.Ellipsis;
             return t;
         }
 
@@ -240,9 +244,9 @@ namespace SubwayEdu.EditorTools
             guide.head = cam.transform;
             guide.followRoot = canvasGo.transform;
             var dark = new Color(0, 0, 0, .62f);
-            guide.situationText = MakeText(canvasGo.transform, "Situation", new Vector2(0, 268), new Vector2(860, 96), 26, new Color(.85f, .88f, .92f), dark);
-            guide.objectiveText = MakeText(canvasGo.transform, "Objective", new Vector2(0, 150), new Vector2(860, 120), 32, new Color(1f, .9f, .35f), new Color(0, 0, 0, .72f), FontStyle.Bold);
-            guide.hintText = MakeText(canvasGo.transform, "Hint", new Vector2(0, 50), new Vector2(760, 64), 26, new Color(.55f, .95f, 1f), dark);
+            guide.situationText = MakeText(canvasGo.transform, "Situation", new Vector2(0, 262), new Vector2(860, 118), 26, new Color(.85f, .88f, .92f), dark);
+            guide.objectiveText = MakeText(canvasGo.transform, "Objective", new Vector2(0, 140), new Vector2(860, 118), 32, new Color(1f, .9f, .35f), new Color(0, 0, 0, .72f), FontStyle.Bold);
+            guide.hintText = MakeText(canvasGo.transform, "Hint", new Vector2(0, 44), new Vector2(760, 64), 26, new Color(.55f, .95f, 1f), dark);
             guide.toastText = MakeText(canvasGo.transform, "Toast", new Vector2(0, -40), new Vector2(820, 90), 26, Color.white, new Color(.45f, .22f, .02f, .82f));
             guide.subtitleText = MakeText(canvasGo.transform, "Subtitle", new Vector2(0, -250), new Vector2(860, 84), 26, Color.white, new Color(0, 0, 0, .78f));
             var audio = canvasGo.AddComponent<AudioSource>(); audio.playOnAwake = false; audio.spatialBlend = 0;
@@ -255,7 +259,7 @@ namespace SubwayEdu.EditorTools
             cl.transform.localPosition = new Vector3(-700, 20, -120);
             cl.transform.localRotation = Quaternion.Euler(0, -28, 0);
             cl.GetComponent<Image>().color = new Color(0, .05f, .12f, .78f);
-            guide.checklistText = MakeText(cl.transform, "ChecklistText", new Vector2(0, 30), new Vector2(390, 480), 26, Color.white, null, FontStyle.Normal, TextAnchor.UpperLeft);
+            guide.checklistText = MakeText(cl.transform, "ChecklistText", new Vector2(0, 46), new Vector2(390, 440), 26, Color.white, null, FontStyle.Normal, TextAnchor.UpperLeft);
             guide.checklistPanel = cl;
             cl.SetActive(false);
             hud.checklistPanel = cl.transform;

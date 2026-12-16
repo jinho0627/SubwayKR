@@ -19,9 +19,9 @@ namespace SubwayEdu
         public Side side;
         public XRBaseInteractor interactor;
         [Tooltip("EduInfo가 없는 물건을 잡을 수 있는 최대 거리(m)")]
-        public float defaultReach = 0.45f;
+        public float defaultReach = 0.6f;
         [Tooltip("모든 물건에 적용되는 최소 잡기 거리(m). 실기기에서 0.2m는 너무 짧았음")]
-        public float minReach = 0.45f;
+        public float minReach = 0.6f;
 
         public static EduHand Left, Right;
         public string Label => side == Side.Left ? "왼손" : "오른손";

@@ -49,7 +49,7 @@ namespace SubwayEdu
 
         static readonly string[] Tips =
         {
-            "왼쪽 X를 누른 채 빛나는 표식을 가리키고 놓으면 이동합니다 (연습에서만).",
+            "왼손 조준선을 빛나는 바닥 표식에 맞추고(선이 하늘색) X를 누르면 이동합니다 (연습에서만).",
             "좌석 아래 하부 콕크: 덮개를 잡아 들어 올린 뒤 안쪽 레버를 잡고 돌리세요. 바닥 근처라 서서도 조금 떨어져 잡을 수 있습니다.",
             "출입문 옆 위쪽 원형 핸들: 덮개를 연 뒤 핸들을 잡고 화살표 방향으로 돌리세요.\n※ 하부·상부는 차량마다 다른 방식입니다. 교육 편의상 한 열차에서 둘 다 연습합니다.",
             "객차 끝 인터폰: 앞면 호출 버튼을 Grip으로 누르세요. (가상의 통화)",
@@ -65,7 +65,7 @@ namespace SubwayEdu
 
         void Start()
         {
-            EduGuide.Situation("연습 — 재난이 없는 밝은 역입니다. 장치의 위치와 조작을 익히세요.\nGrip(가운뎃손가락) 누르고 있기 = 잡기 · Trigger(검지) = 잡은 물건 작동 · 왼쪽 스틱 이동 · 오른쪽 스틱 좌우 = 천천히 회전");
+            EduGuide.Situation("연습 — 재난이 없는 밝은 역입니다. 장치의 위치와 조작을 익히세요.\nGrip(가운뎃손가락) 누르고 있기 = 잡기 · Trigger(검지) = 잡은 물건 작동 · 왼쪽 스틱 이동 · 오른쪽 스틱 = 시야 돌리기(누르면 수평) · A 점프 · B 앉기/일어서기");
             if (teleport) teleport.onTeleported += () => Mark(Item.Teleport);
             if (lowerCock) lowerCock.onReleased.AddListener(() => Mark(Item.LowerCock));
             if (upperHandle) upperHandle.onReleased.AddListener(() => Mark(Item.UpperHandle));

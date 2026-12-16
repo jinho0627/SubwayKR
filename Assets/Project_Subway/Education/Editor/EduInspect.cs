@@ -161,5 +161,29 @@ namespace SubwayEdu.EditorTools
             UnityEngine.Object.DestroyImmediate(g);
             System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", r);
             return "ok";
+        }    public static string HudFill()
+        {
+            // arg: "situation|objective|hint|toast|subtitle|checklist"
+            var parts = System.IO.File.ReadAllText("Temp/ClaudeBridge/arg.txt").Split('|');
+            var g = UnityEngine.Object.FindAnyObjectByType<SubwayEdu.EduGuide>(UnityEngine.FindObjectsInactive.Include);
+            var cam = UnityEngine.Camera.main;
+            TMPro.TMP_Text[] ts = { g.situationText, g.objectiveText, g.hintText, g.toastText, g.subtitleText, g.checklistText };
+            for (int i = 0; i < ts.Length && i < parts.Length; i++) if (ts[i]) { ts[i].text = parts[i].Replace("\\n", "\n"); ts[i].ForceMeshUpdate(); }
+            if (g.checklistPanel) g.checklistPanel.SetActive(parts.Length > 5 && parts[5].Length > 0); if (g.resultPanel) g.resultPanel.SetActive(false);
+            var report = new System.Text.StringBuilder();
+            foreach (var t in ts) if (t) { var r = t.rectTransform.rect; report.AppendLine($"{t.name}: size={t.fontSize:F0} pref={t.preferredHeight:F0} box={r.height:F0} overflow={t.isTextOverflowing}"); }
+            g.transform.position = cam.transform.position + cam.transform.forward * 1.6f; g.transform.rotation = UnityEngine.Quaternion.LookRotation(cam.transform.forward);
+            report.AppendLine($"cam {cam.transform.position.x:F3},{cam.transform.position.y:F3},{cam.transform.position.z:F3} yaw {cam.transform.eulerAngles.y:F1} hud {g.transform.position}");
+            System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", report.ToString());
+            UnityEditor.SceneView.RepaintAll();
+            return "ok";
+        }    public static string FindNamed()
+        {
+            var n = System.IO.File.ReadAllText("Temp/ClaudeBridge/arg.txt").Trim();
+            var sb = new System.Text.StringBuilder();
+            foreach (var t in UnityEngine.Object.FindObjectsByType<UnityEngine.Transform>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+                if (t.name.Contains(n)) { var path = t.name; for (var p = t.parent; p; p = p.parent) path = p.name + "/" + path; var r = t.GetComponent<UnityEngine.Renderer>(); sb.AppendLine(path + " pos=" + t.position.ToString("F3") + (r ? " bmin=" + r.bounds.min.ToString("F3") + " bmax=" + r.bounds.max.ToString("F3") : "") + " active=" + t.gameObject.activeInHierarchy + (r ? " mat=" + string.Join(",", System.Linq.Enumerable.Select(r.sharedMaterials, m => m ? m.name : "null")) : "")); }
+            System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", sb.ToString());
+            return "ok";
         }}
 }
