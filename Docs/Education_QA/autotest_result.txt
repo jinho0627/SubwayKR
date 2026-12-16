@@ -4,10 +4,6 @@ PASS 시작 버튼 처음엔 꺼짐
 PASS 플랫폼 텔레포트 표식 처음엔 꺼짐 
 shot practice_start
 PASS 텔레포트 이동 (13.35, 0.02, 14.60)
-PASS 잡기: 호출 버튼 누르기 (덮개 닫힘) (오른손) 
-PASS 덮개가 닫혀 있으면 호출 안 됨 
-PASS 잡기: 인터폰 덮개 (오른손) 
-PASS 열림: 인터폰 덮개 value=-80
 PASS 잡기: 인터폰 호출 버튼 (오른손) 
 shot practice_intercom
 PASS 인터폰 통화 완료 
@@ -15,15 +11,16 @@ PASS 잡기: 소화기 본체 (오른손)
 PASS 핀 전 Trigger: 분사 안 됨 
 PASS 잡기: 안전핀 (왼손) 
 PASS 안전핀 제거 
-PASS 핀 제거 후 자동 노즐 자세 + 같은 손이 계속 듦 
-PASS Grip 놓으면 놓임 
-PASS 잡기: 소화기 다시 잡기 (오른손) 
-PASS 다시 잡으면 노즐 자세 
+PASS 핀 제거 후에도 본체는 같은 손이 계속 듦 
+PASS 노즐 안 잡으면 본체 손 Trigger로 분사 안 됨 
+PASS 잡기: 소화기 노즐 (반대 손) (왼손) 
+PASS 노즐 잡으면 사용 상태 + 본체는 오른손 
 PASS 빗나간 조준은 진압 안 됨 sprayed=0.00
 shot spray_Practice
 PASS 목표 조준 분사로 완료 t=2.0s
 PASS Trigger 놓으면 분사 정지 
-PASS 내려놓은 소화기가 바닥에 떨어짐 (13.25, 0.10, 14.47)
+PASS 노즐 놓으면 사용 상태 해제 
+PASS 내려놓은 소화기가 바닥에 떨어짐 (14.25, 0.07, 15.89)
 PASS 잡기 막힘: 출입문 (잠김) (오른손) [released: sel=False ownerSel=- removed=False handDist=1.620 toast=출입문이 잠겨 있습니다. 비상개방장치(하부 콕크 또는 상부 핸들)를 먼저 조작하세요.]
 PASS 잠긴 출입문은 안 움직임 
 PASS 잡기 막힘: 하부 콕크 레버 (덮개 닫힘) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.154 toast=덮개를 먼저 여세요.]
@@ -31,11 +28,11 @@ PASS 덮개 닫힌 레버는 안 돌아감
 PASS 잡기: 하부 비상콕크 덮개 (오른손) 
 PASS 열림: 하부 비상콕크 덮개 value=88
 PASS 잡기: 하부 비상콕크 레버/핸들 (오른손) 
-PASS 해제: 하부 비상콕크 value=75
+PASS 해제: 하부 비상콕크 value=76
 PASS 잡기: 상부 비상핸들 덮개 (왼손) 
 PASS 열림: 상부 비상핸들 덮개 value=88
 PASS 잡기: 상부 비상핸들 레버/핸들 (왼손) 
-PASS 해제: 상부 비상핸들 value=75
+PASS 해제: 상부 비상핸들 value=76
 PASS 레버만으로는 문이 자동으로 안 열림 
 PASS 공기 빠짐 대기 후 문 잠금 해제 
 shot practice_door_released
@@ -84,15 +81,13 @@ PASS 시작 시 손전등 꺼짐 (켜진 조명 없음)
 shot ch1_start
 PASS 잡기 막힘: 상부 비상핸들 덮개 (안내 전) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.198 toast=먼저 객차 끝 인터폰으로 기관사에게 알리고 안내를 기다리세요.]
 PASS 기관사 안내 전엔 덮개 안 열림 
-PASS 잡기: 인터폰 덮개 (오른손) 
-PASS 열림: 인터폰 덮개 value=-80
 PASS 잡기: 인터폰 호출 버튼 (오른손) 
 shot ch1_intercom
 PASS 기관사 응답 완료 
 PASS 잡기: 상부 비상핸들 덮개 (오른손) 
 PASS 열림: 상부 비상핸들 덮개 value=88
 PASS 잡기: 상부 비상핸들 레버/핸들 (오른손) 
-PASS 해제: 상부 비상핸들 value=75
+PASS 해제: 상부 비상핸들 value=76
 PASS 상부 핸들만으로 문 잠금 해제 
 PASS 잡기: 출입문 (오른손) 
 PASS 출입문 통과 가능 
@@ -127,20 +122,21 @@ PASS 잡기: 앞마개 (왼손)
 diag2 L=(19.97, 1.36, -8.84) cap=(20.04, 1.29, -8.78) Lsel=FrontCap
 PASS 잡기: 뒷마개 (왼손) 
 PASS 마스크 착용 
-diag ext dropped=(19.91, 0.10, -8.14) kin=False active=True enabled=True
+diag ext dropped=(19.91, 0.09, -8.13) kin=False active=True enabled=True
 PASS 잡기: 내려놓은 소화기 (오른손) 
 shot ch2_fire_view
 PASS 핀 전 Trigger: 분사 안 됨 
 PASS 잡기: 안전핀 (왼손) 
 PASS 안전핀 제거 
-PASS 핀 제거 후 자동 노즐 자세 + 같은 손이 계속 듦 
-PASS Grip 놓으면 놓임 
-PASS 잡기: 소화기 다시 잡기 (오른손) 
-PASS 다시 잡으면 노즐 자세 
+PASS 핀 제거 후에도 본체는 같은 손이 계속 듦 
+PASS 노즐 안 잡으면 본체 손 Trigger로 분사 안 됨 
+PASS 잡기: 소화기 노즐 (반대 손) (왼손) 
+PASS 노즐 잡으면 사용 상태 + 본체는 오른손 
 PASS 빗나간 조준은 진압 안 됨 sprayed=0.00
 shot spray_Chapter02_Fire
 PASS 목표 조준 분사로 완료 t=4.0s
 PASS Trigger 놓으면 분사 정지 
+PASS 노즐 놓으면 사용 상태 해제 
 PASS 불 꺼짐 → 화염 빛 꺼짐 
 shot ch2_extinguished
 PASS 잡기: 비상조명등함 덮개 (오른손) 
@@ -157,4 +153,4 @@ PASS 연습으로 돌아가기 후 상태 초기화
 PASS 씬 전환 후 XR Origin 1개 
 PASS 씬 전환 후 EduGuide 1개 
 
-== 결과: PASS 136 / FAIL 0 / 오류 로그 0
+== 결과: PASS 132 / FAIL 0 / 오류 로그 0

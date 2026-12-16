@@ -185,6 +185,7 @@ namespace SubwayEdu
 
         void Update()
         {
+            LateUpdate(); // 노즐을 이번 프레임 손 위치로 먼저 맞춘 뒤 조준 판정 (한 프레임 늦은 조준 방지)
             if (!Spraying || !nozzleTip) return;
             var origin = nozzleTip.position;
             var dir = nozzleTip.forward;
