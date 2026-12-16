@@ -12,9 +12,10 @@ namespace SubwayEdu
     public class EduPitch : MonoBehaviour
     {
         public ContinuousTurnProvider turn;
-        public float speed = 25f;
+        public float speed = 90f;
         public float maxPitch = 45f;
-        [Range(0, 1)] public float deadZone = .5f;
+        [Range(0, 1)] public float deadZone = .15f;
+        float smoothY;
         public UnityEngine.InputSystem.InputActionProperty resetButton = new UnityEngine.InputSystem.InputActionProperty(
             new UnityEngine.InputSystem.InputAction("Pitch Reset", UnityEngine.InputSystem.InputActionType.Button, "<XRController>{RightHand}/thumbstickClicked"));
 
@@ -30,10 +31,10 @@ namespace SubwayEdu
             if (!origin || !turn || !origin.Camera) return;
             if (resetButton.action != null && resetButton.action.WasPressedThisFrame()) { Level(); return; }
             float y = turn.rightHandTurnInput.ReadValue().y;
-            if (Mathf.Abs(y) < deadZone) return;
-            // 스틱이 좌우로 더 기울었으면 회전 쪽으로 본다
-            if (Mathf.Abs(turn.rightHandTurnInput.ReadValue().x) > Mathf.Abs(y)) return;
-            float delta = -Mathf.Sign(y) * speed * Time.deltaTime; // 위로 밀면 위를 봄
+            float raw = Mathf.Abs(y) < deadZone ? 0 : Mathf.Sign(y) * Mathf.InverseLerp(deadZone, 1, Mathf.Abs(y));
+            smoothY = Mathf.MoveTowards(smoothY, raw, Time.deltaTime * 6f); // 부드럽게 가감속
+            if (Mathf.Abs(smoothY) < 1e-3f) return;
+            float delta = -smoothY * speed * Time.deltaTime; // 위로 밀면 위를 봄, 기울인 만큼 빠르게
             float target = Mathf.Clamp(Pitch + delta, -maxPitch, maxPitch);
             Apply(target - Pitch);
         }

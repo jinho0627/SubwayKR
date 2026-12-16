@@ -47,7 +47,7 @@ namespace SubwayEdu.EditorTools
         /// 양손 Near-Far(Grip 잡기 / Trigger 사용 / 빈손 Trigger로 UI), 왼쪽 스틱 머리 기준 이동,
         /// 오른쪽 스틱 좌우 연속 회전(느리게), 텔레포트는 연습 씬에서만 X 버튼.
         /// </summary>
-        public static EduRig BuildRig(Transform parent, Vector3 pos, float yaw, bool teleport, float turnSpeed = 25f)
+        public static EduRig BuildRig(Transform parent, Vector3 pos, float yaw, bool teleport, float turnSpeed = 90f)
         {
             var rig = new EduRig();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RigPrefab);
@@ -108,7 +108,7 @@ namespace SubwayEdu.EditorTools
             turn.enableTurnAround = false;
             turn.leftHandTurnInput.inputSourceMode = XRInputValueReader.InputSourceMode.Unused;
             // 오른쪽 스틱 위·아래: 시야 위·아래 (사용자 요청), 스틱 누르면 수평 복귀
-            var pitch = go.AddComponent<EduPitch>(); pitch.turn = turn; pitch.speed = turnSpeed;
+            var pitch = go.AddComponent<EduPitch>(); pitch.turn = turn; pitch.speed = turnSpeed * .75f;
             go.AddComponent<EduInputProbe>(); // 실기기 점검 기록 (Editor.log)
             // 이동: 왼쪽 스틱, 머리 기준
             var move = go.GetComponentInChildren<ContinuousMoveProvider>(true);
@@ -220,21 +220,21 @@ namespace SubwayEdu.EditorTools
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = cam;
             canvas.sortingOrder = 10;
-            canvasGo.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 3;
+            canvasGo.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 3; // 크게 올리면 한글 글꼴 텍스처(4096)가 넘쳐 글자가 깨짐
             var rt = canvasGo.GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(900, 640);
-            rt.localScale = Vector3.one * .001f;
+            rt.localScale = Vector3.one * .00135f; // 글자 35% 크게
             canvasGo.transform.position = cam.transform.position + cam.transform.forward * 1.6f;
 
             var guide = canvasGo.AddComponent<EduGuide>();
             guide.head = cam.transform;
             guide.followRoot = canvasGo.transform;
             var dark = new Color(0, 0, 0, .62f);
-            guide.situationText = MakeText(canvasGo.transform, "Situation", new Vector2(0, 268), new Vector2(860, 96), 22, new Color(.85f, .88f, .92f), dark);
-            guide.objectiveText = MakeText(canvasGo.transform, "Objective", new Vector2(0, 150), new Vector2(860, 120), 30, new Color(1f, .9f, .35f), new Color(0, 0, 0, .72f), FontStyle.Bold);
-            guide.hintText = MakeText(canvasGo.transform, "Hint", new Vector2(0, 50), new Vector2(760, 64), 25, new Color(.55f, .95f, 1f), dark);
+            guide.situationText = MakeText(canvasGo.transform, "Situation", new Vector2(0, 268), new Vector2(860, 96), 26, new Color(.85f, .88f, .92f), dark);
+            guide.objectiveText = MakeText(canvasGo.transform, "Objective", new Vector2(0, 150), new Vector2(860, 120), 32, new Color(1f, .9f, .35f), new Color(0, 0, 0, .72f), FontStyle.Bold);
+            guide.hintText = MakeText(canvasGo.transform, "Hint", new Vector2(0, 50), new Vector2(760, 64), 26, new Color(.55f, .95f, 1f), dark);
             guide.toastText = MakeText(canvasGo.transform, "Toast", new Vector2(0, -40), new Vector2(820, 90), 26, Color.white, new Color(.45f, .22f, .02f, .82f));
-            guide.subtitleText = MakeText(canvasGo.transform, "Subtitle", new Vector2(0, -250), new Vector2(860, 84), 27, Color.white, new Color(0, 0, 0, .78f));
+            guide.subtitleText = MakeText(canvasGo.transform, "Subtitle", new Vector2(0, -250), new Vector2(860, 84), 26, Color.white, new Color(0, 0, 0, .78f));
             var audio = canvasGo.AddComponent<AudioSource>(); audio.playOnAwake = false; audio.spatialBlend = 0;
             guide.uiAudio = audio;
 
@@ -245,7 +245,7 @@ namespace SubwayEdu.EditorTools
             cl.transform.localPosition = new Vector3(-700, 20, -120);
             cl.transform.localRotation = Quaternion.Euler(0, -28, 0);
             cl.GetComponent<Image>().color = new Color(0, .05f, .12f, .78f);
-            guide.checklistText = MakeText(cl.transform, "ChecklistText", new Vector2(0, 30), new Vector2(390, 480), 20, Color.white, null, FontStyle.Normal, TextAnchor.UpperLeft);
+            guide.checklistText = MakeText(cl.transform, "ChecklistText", new Vector2(0, 30), new Vector2(390, 480), 26, Color.white, null, FontStyle.Normal, TextAnchor.UpperLeft);
             guide.checklistPanel = cl;
             cl.SetActive(false);
             hud.checklistPanel = cl.transform;
@@ -257,7 +257,7 @@ namespace SubwayEdu.EditorTools
             res.transform.localPosition = new Vector3(0, 0, -20);
             res.GetComponent<Image>().color = new Color(.02f, .06f, .1f, .95f);
             guide.resultTitle = MakeText(res.transform, "ResultTitle", new Vector2(0, 250), new Vector2(840, 70), 32, new Color(.5f, 1f, .6f), null, FontStyle.Bold);
-            guide.resultBody = MakeText(res.transform, "ResultBody", new Vector2(0, 30), new Vector2(840, 360), 22, Color.white, null, FontStyle.Normal, TextAnchor.UpperLeft);
+            guide.resultBody = MakeText(res.transform, "ResultBody", new Vector2(0, 30), new Vector2(840, 360), 26, Color.white, null, FontStyle.Normal, TextAnchor.UpperLeft);
             guide.resultPanel = res;
             hud.resultPanel = res.transform;
 

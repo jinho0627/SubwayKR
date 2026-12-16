@@ -499,6 +499,7 @@ namespace SubwayEdu.EditorTools
             ClearStatic(psd.gameObject);
             var pair = psd.gameObject.AddComponent<SlidingDoorPair>();
             pair.doorName = "스크린도어"; pair.passWidth = .6f;
+            pair.autoOpenOnLeafUnlock = .65f; // 레버를 당기면 문짝이 스스로 지나갈 만큼 열림 (사용자 요청: 적당히 쉽게)
             pair.lockedMessage = "스크린도어는 열차 문과 따로 잠겨 있습니다. 문짝의 열차 쪽 비상 손잡이를 당기세요.";
             var leaves = new[] { psd.Find("DoorLeft"), psd.Find("DoorRight") };
             for (int i = 0; i < 2; i++)
@@ -511,7 +512,7 @@ namespace SubwayEdu.EditorTools
                 foreach (var col in h.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(col);
                 var box = BoxFromRenderers(h);
                 box.size += new Vector3(.02f, .02f, .02f);
-                var hc = Constrained(h, EduConstrained.Mode.Slide, new Vector3(0, 0, 1), 0, .05f, .04f, true, box);
+                var hc = Constrained(h, EduConstrained.Mode.Slide, new Vector3(0, 0, 1), 0, .05f, .02f, true, box);
                 Info(hc, "스크린도어 비상 손잡이 (수동개방레버)", "{hand} Grip으로 잡고 몸 쪽으로 당기기", "", .15f);
                 UnityEventTools.AddIntPersistentListener(hc.onCompleted, pair.UnlockLeaf, i);
                 if (i == 0) pair.leafA = c; else pair.leafB = c;
@@ -736,7 +737,9 @@ namespace SubwayEdu.EditorTools
             var g = new GameObject("Label", typeof(RectTransform), typeof(Canvas));
             g.transform.SetParent(parent, false);
             g.transform.localPosition = localPos; g.transform.localRotation = Quaternion.Euler(0, localYaw, 0);
-            var rt = g.GetComponent<RectTransform>(); rt.sizeDelta = new Vector2(width * 1000, 140); rt.localScale = Vector3.one * .001f;
+            var rt = g.GetComponent<RectTransform>(); rt.sizeDelta = new Vector2(width * 1000, 170); rt.localScale = Vector3.one * .001f;
+            g.GetComponent<Canvas>().additionalShaderChannels = AdditionalCanvasShaderChannels.None;
+            g.AddComponent<UnityEngine.UI.CanvasScaler>().dynamicPixelsPerUnit = 3;
             g.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             var img = new GameObject("Back", typeof(RectTransform), typeof(UnityEngine.UI.Image));
             img.transform.SetParent(g.transform, false);
@@ -746,7 +749,7 @@ namespace SubwayEdu.EditorTools
             tg.transform.SetParent(g.transform, false);
             tg.GetComponent<RectTransform>().sizeDelta = rt.sizeDelta - new Vector2(16, 8);
             var t = tg.GetComponent<UnityEngine.UI.Text>();
-            t.font = EduRigHud.KFont; t.fontSize = size; t.alignment = TextAnchor.MiddleCenter; t.color = Color.white; t.text = text; t.raycastTarget = false;
+            t.font = EduRigHud.KFont; t.fontSize = size >= 30 ? 40 : 32; t.alignment = TextAnchor.MiddleCenter; t.color = Color.white; t.text = text; t.raycastTarget = false;
         }
 
         // ---------------- 비상조명등함 + 손전등 ----------------
