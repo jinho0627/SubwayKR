@@ -152,7 +152,7 @@ namespace SubwayEdu.EditorTools
             var vision = g.AddComponent<EduMaskVision>();
             // 마스크 시야: 둥근 창 마스크의 세로 시야(창 높이 ±.098)보다 조금 더 좁게 위·아래만 가림. 양옆은 뚫림, 색 변화 없음.
             // 기준: 헤드셋 세로 시야 약 96° → z 에서 화면 끝 높이 ≈ z × 1.11
-            const float z = .21f, top = .085f, bottom = -.085f, gasket = .012f;
+            const float z = .21f, top = .068f, bottom = -.068f, gasket = .012f; // 이전(±.085)보다 20% 좁게
             var hoodMat = EduSceneBuilder.UnlitLamp("MaskVision_Hood_Opaque", new Color(.16f, .16f, .17f));
             var gasketMat = EduSceneBuilder.UnlitLamp("MaskVision_Gasket_Opaque", new Color(.03f, .03f, .03f));
             var frame = new GameObject("Frame").transform; frame.SetParent(g.transform, false);
@@ -161,7 +161,7 @@ namespace SubwayEdu.EditorTools
             EduMeshKit.Part(frame, "GasketTop", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, top + gasket / 2, z), new Vector3(2f, gasket, .001f)), "MaskVision_GasketTop"), gasketMat);
             EduMeshKit.Part(frame, "GasketBottom", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, bottom - gasket / 2, z), new Vector3(2f, gasket, .001f)), "MaskVision_GasketBottom"), gasketMat);            // 시야 아래쪽 안내 문구
             var tg = new GameObject("MaskNotice", typeof(RectTransform)); tg.transform.SetParent(frame, false);
-            tg.transform.localPosition = new Vector3(0, (bottom + .014f) * .7f, .147f); // 아래 가림 띠 바로 위, 보이는 영역 안
+            tg.transform.localPosition = new Vector3(-.075f, (bottom + .014f) * .7f, .147f); // 아래 가림 띠 바로 위, 보이는 영역 안
             var tmp = tg.AddComponent<TMPro.TextMeshPro>();
             tmp.font = EduFont.Get(); tmp.text = "마스크 착용중 (시야제한)";
             tmp.rectTransform.sizeDelta = new Vector2(.18f, .018f);
