@@ -1045,8 +1045,8 @@ namespace SubwayEdu.EditorTools
                 lampRoot.rotation = Quaternion.LookRotation(outDir);
                 // 비상구등 자체는 계단 입구 오른쪽 벽으로 옮김 (사용자 요청). 함을 비추는 빛만 남김
                 var ll = new GameObject("CabLampLight", typeof(Light)); ll.transform.SetParent(lampRoot, false);
-                ll.transform.localPosition = new Vector3(0, .05f, .55f); ll.transform.localRotation = Quaternion.Euler(38, 180, 0); // 함 앞쪽 위에서 함 정면을 비춤
-                var l = ll.GetComponent<Light>(); l.type = LightType.Spot; l.spotAngle = 95; l.range = 3.2f; l.intensity = 3.5f; l.color = new Color(1f, .95f, .85f); l.shadows = LightShadows.None;
+                ll.transform.position = new Vector3(b.center.x, b.center.y + .2f, b.center.z) + outDir * (b.extents.x + .7f); // 함 앞 가운데에서 은은하게 (등 본체 없음)
+                var l = ll.GetComponent<Light>(); l.type = LightType.Point; l.range = 2.2f; l.intensity = .4f; l.color = new Color(1f, .93f, .8f); l.shadows = LightShadows.None;
             }
             Log($"station dressing: removed {removed}, station signs {signs}, floor guides {guides}, cabinet lamp {(cab ? 1 : 0)}");
         }
