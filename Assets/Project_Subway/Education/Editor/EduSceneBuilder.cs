@@ -1030,6 +1030,10 @@ namespace SubwayEdu.EditorTools
             var stairSign = new GameObject("StairExitSign (비상구등)").transform; stairSign.SetParent(edu, false);
             stairSign.position = new Vector3(20.6f, 2.62f, 2.54f); stairSign.rotation = Quaternion.LookRotation(Vector3.left);
             ExitSign(stairSign, "Edu_ExitSign_Door", Vector3.zero);
+            // 계단 입구 오른쪽(승강장에서 볼 때) 천장 아래 벽: 사진 속 초록 비상구등, 화살표는 계단 쪽
+            var sideSign = new GameObject("StairSideExitSign (비상구등)").transform; sideSign.SetParent(edu, false);
+            sideSign.position = new Vector3(20.62f, 2.95f, .55f); sideSign.rotation = Quaternion.LookRotation(Vector3.left);
+            ExitSign(sideSign, "Edu_ExitSign_Left", Vector3.zero);
             // 5) 화재대피용품함(마스크 보관함) 위 비상등: 어두워도 함이 보이게 (항상 켜짐)
             var cab = imported.Find("StationEmergencyProps/EmergencySuppliesCabinet");
             if (cab)
@@ -1042,7 +1046,7 @@ namespace SubwayEdu.EditorTools
                 float frontX = Vector3.Dot(b.center, outDir) + Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(outDir.x), 0, Mathf.Abs(outDir.z))));
                 lampRoot.position = new Vector3(0, b.max.y + .07f, 0) + new Vector3(b.center.x, 0, b.center.z) + outDir * (frontX - Vector3.Dot(b.center, outDir) - .06f);
                 lampRoot.rotation = Quaternion.LookRotation(outDir);
-                ExitSign(lampRoot, "Edu_ExitSign_Left", new Vector3(0, .2f, -.02f)); // 사진 속 초록 비상구등 (화살표는 계단 쪽)
+                // 비상구등 자체는 계단 입구 오른쪽 벽으로 옮김 (사용자 요청). 함을 비추는 빛만 남김
                 var ll = new GameObject("CabLampLight", typeof(Light)); ll.transform.SetParent(lampRoot, false);
                 ll.transform.localPosition = new Vector3(0, .05f, .55f); ll.transform.localRotation = Quaternion.Euler(38, 180, 0); // 함 앞쪽 위에서 함 정면을 비춤
                 var l = ll.GetComponent<Light>(); l.type = LightType.Spot; l.spotAngle = 95; l.range = 3.2f; l.intensity = 3.5f; l.color = new Color(1f, .95f, .85f); l.shadows = LightShadows.None;
