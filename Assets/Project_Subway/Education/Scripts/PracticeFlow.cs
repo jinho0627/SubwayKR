@@ -65,6 +65,7 @@ namespace SubwayEdu
 
         void Start()
         {
+            EduGuide.HideStoryPanels(); // 연습 씬은 체크리스트·알림·장치 안내 창만 보인다 (사용자 요청)
             EduGuide.Situation("연습 — 재난이 없는 밝은 역입니다. 장치의 위치와 조작을 익히세요.");
             if (teleport) teleport.onTeleported += () => Mark(Item.Teleport);
             if (lowerCock) lowerCock.onReleased.AddListener(() => Mark(Item.LowerCock));

@@ -86,6 +86,14 @@ namespace SubwayEdu
                 if (backs[i]) backs[i].enabled = texts[i] && !string.IsNullOrEmpty(texts[i].text);
         }
 
+        /// <summary>연습 씬처럼 체크리스트·알림(빨간 창)·장치 안내(파란 창)만 보이게: 상황 설명·목표·자막 창을 숨긴다.</summary>
+        public static void HideStoryPanels()
+        {
+            var g = Instance; if (!g) return;
+            foreach (var t in new[] { g.situationText, g.objectiveText, g.subtitleText })
+                if (t) (t.transform.parent && t.transform.parent.GetComponent<Image>() ? t.transform.parent.gameObject : t.gameObject).SetActive(false);
+        }
+
         public static void Situation(string s) { if (Instance && Instance.situationText) Instance.situationText.text = s; }
         public static void Objective(string s) { if (Instance && Instance.objectiveText) Instance.objectiveText.text = s; }
 
