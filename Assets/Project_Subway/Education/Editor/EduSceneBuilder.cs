@@ -876,7 +876,7 @@ namespace SubwayEdu.EditorTools
             PrefabUtility.RecordPrefabInstancePropertyModifications(mlock);
 
             var lbl = new GameObject("TrainingMaskLabelAnchor").transform; lbl.SetParent(cab.transform, false);
-            Label(cab.transform, "훈련용 마스크 (개봉된 상태)", cab.transform.InverseTransformPoint(new Vector3(slot.center.x, rowFloor - .07f, slot.center.z)) + new Vector3(0, 0, .44f - cab.transform.InverseTransformPoint(slot.center).z), 180, .3f, 22);
+            // (마스크 옆 "훈련용 마스크" 설명표는 사용자 요청으로 뺌)
             Object.DestroyImmediate(lbl.gameObject);
             return (mask, doorL);
         }
