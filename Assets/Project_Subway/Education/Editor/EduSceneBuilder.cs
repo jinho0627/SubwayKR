@@ -1042,11 +1042,11 @@ namespace SubwayEdu.EditorTools
                 guides++;
             }
             // 4) 계단 유도·출구 표지는 항상 자체 발광 (연습 씬 포함)
-            foreach (var n in new[] { "Way Label", "Exit Label", "Overhead sign" })
+            foreach (var n in new[] { "Way Label", "Exit Label", "Overhead sign", "Concourse exit" })
                 foreach (var t in All().Where(t => t.name == n).ToArray())
                 {
                     var r = t.GetComponent<Renderer>(); if (!r) continue;
-                    r.sharedMaterials = r.sharedMaterials.Select(m => EmissiveCopy(m)).ToArray();
+                    r.sharedMaterials = r.sharedMaterials.Select(m => UnlitSignCopy(m)).ToArray();
                 }
             // 계단 입구 오른쪽(승강장에서 볼 때) 천장에 매단 사진 속 초록 비상구등, 화살표는 계단 쪽
             var sideSign = new GameObject("StairSideExitSign (비상구등)").transform; sideSign.SetParent(edu, false);
@@ -1113,6 +1113,21 @@ namespace SubwayEdu.EditorTools
         }
 
         static bool HasAncestor(Transform t, string name) { for (var p = t; p; p = p.parent) if (p.name == name) return true; return false; }
+
+        // 표지판 글씨를 조명과 무관하게 항상 보이게 (Lit 발광은 어두운 씬에서 거의 검게 나와 Unlit 사용)
+        static Material UnlitSignCopy(Material m)
+        {
+            if (!m) return m;
+            var baseCol = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
+            var u = UnlitLamp("Edu_UnlitSign_" + m.name.Replace("Edu_Emissive_", ""), baseCol * .9f);
+            if (m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap"))
+            {
+                u.SetTexture("_BaseMap", m.GetTexture("_BaseMap"));
+                u.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); u.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap"));
+            }
+            EditorUtility.SetDirty(u);
+            return u;
+        }
 
         static Material EmissiveCopy(Material m)
         {

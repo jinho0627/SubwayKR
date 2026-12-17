@@ -86,14 +86,18 @@ namespace SubwayEdu
                 if (backs[i]) backs[i].enabled = texts[i] && !string.IsNullOrEmpty(texts[i].text);
         }
 
-        /// <summary>연습 씬처럼 체크리스트·알림(빨간 창)·장치 안내(파란 창)만 보이게: 상황 설명·목표·자막 창을 숨긴다.</summary>
-        public static void HideStoryPanels()
+        /// <summary>씬마다 필요한 창만 보이게 숨긴다. true = 숨김.</summary>
+        public static void HidePanels(bool situation, bool objective, bool hint, bool subtitle, bool checklist)
         {
             var g = Instance; if (!g) return;
-            foreach (var t in new[] { g.situationText, g.objectiveText, g.subtitleText })
-                if (t) (t.transform.parent && t.transform.parent.GetComponent<Image>() ? t.transform.parent.gameObject : t.gameObject).SetActive(false);
+            void Hide(TMPro.TMP_Text t) { if (t) (t.transform.parent && t.transform.parent.GetComponent<Image>() ? t.transform.parent.gameObject : t.gameObject).SetActive(false); }
+            if (situation) Hide(g.situationText);
+            if (objective) Hide(g.objectiveText);
+            if (hint) Hide(g.hintText);
+            if (subtitle) Hide(g.subtitleText);
+            if (checklist) { g.hideChecklist = true; if (g.checklistPanel) g.checklistPanel.SetActive(false); }
         }
-
+        bool hideChecklist;
         public static void Situation(string s) { if (Instance && Instance.situationText) Instance.situationText.text = s; }
         public static void Objective(string s) { if (Instance && Instance.objectiveText) Instance.objectiveText.text = s; }
 
@@ -155,7 +159,7 @@ namespace SubwayEdu
         {
             var g = Instance; if (!g || !g.checklistText) return;
             g.checklistText.text = text;
-            if (g.checklistPanel) g.checklistPanel.SetActive(!string.IsNullOrEmpty(text));
+            if (g.checklistPanel) g.checklistPanel.SetActive(!g.hideChecklist && !string.IsNullOrEmpty(text));
         }
 
         public static void ShowResult(string title, string body)

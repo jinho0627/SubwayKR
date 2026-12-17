@@ -31,6 +31,7 @@ namespace SubwayEdu
         {
             if (trainDoor) trainDoor.SetOpenInstant();
             if (screenDoor) screenDoor.SetOpenInstant();
+            EduGuide.HidePanels(situation: false, objective: true, hint: true, subtitle: false, checklist: true); // 화재 씬: 상황 설명·자막·알림 창만 (사용자 요청)
             EduGuide.Situation("챕터 2 — 작은 초기 화재\n승강장 기둥 뒤에서 작은 불이 났습니다. 역사 조명은 이미 꺼져 있습니다. 열차문과 스크린도어는 열려 있습니다.");
             if (extinguisher) extinguisher.onPickedUp.AddListener(() => extinguisherTaken = true);
             if (exitZone) exitZone.onEntered.AddListener(() =>
