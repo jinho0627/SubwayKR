@@ -31,7 +31,7 @@ namespace SubwayEdu
         {
             if (trainDoor) trainDoor.SetOpenInstant();
             if (screenDoor) screenDoor.SetOpenInstant();
-            EduGuide.HidePanels(situation: false, objective: true, hint: true, subtitle: false, checklist: true); // 화재 씬: 상황 설명·자막·알림 창만 (사용자 요청)
+            EduGuide.HidePanels(situation: false, objective: false, hint: true, subtitle: false, checklist: true); // 화재 씬: 상황 설명·목표(짧게)·자막·알림 창만 (사용자 요청)
             EduGuide.Situation("챕터 2 — 작은 초기 화재\n승강장 기둥 뒤에서 작은 불이 났습니다. 역사 조명은 이미 꺼져 있습니다. 열차문과 스크린도어는 열려 있습니다.");
             if (extinguisher) extinguisher.onPickedUp.AddListener(() => extinguisherTaken = true);
             if (exitZone) exitZone.onEntered.AddListener(() =>
@@ -87,14 +87,14 @@ namespace SubwayEdu
             switch (step)
             {
                 case Step.Discover: EduGuide.Objective("경보를 확인하세요."); break;
-                case Step.TakeExtinguisher: EduGuide.Objective("열차 안 객차 끝 벽의 소화기를 먼저 확보하세요. (Grip으로 본체 들기)\n연기 쪽으로 갔다가 돌아오지 않도록 열차 안에서 미리 챙깁니다."); break;
-                case Step.GoPlatform: EduGuide.Objective("열린 출입문으로 승강장에 나가세요."); break;
-                case Step.WearMask: EduGuide.Objective("승강장 오른쪽 끝 벽의 비상용품함(파란 유리문)에서 마스크를 꺼내 앞뒤 마개를 제거하고 착용하세요.\n(소화기는 바닥에 내려놓거나 반대 손으로 옮겨도 됩니다)"); break;
-                case Step.PullPin: EduGuide.Objective("소화기를 들고 반대 손으로 안전핀을 당겨 빼세요."); break;
-                case Step.Extinguish: EduGuide.Objective("반대 손으로 호스 끝 노즐을 잡고, 퇴로(계단)를 등진 채 바닥 표시 위치에서 불의 아래쪽을 향해 노즐 손 Trigger로 분사하세요."); break;
-                case Step.PutDown: EduGuide.Objective("불이 꺼졌습니다. 소화기를 내려놓으세요. (Grip 놓기)"); break;
-                case Step.Flashlight: EduGuide.Objective("계단 옆 비상조명등함을 열고 손전등을 켜세요."); break;
-                case Step.Evacuate: EduGuide.Objective("손전등으로 계단을 비추며 유도등을 따라 계단 위 대피 지점까지 이동하세요."); break;
+                case Step.TakeExtinguisher: EduGuide.Objective("열차 안 소화기를 먼저 챙기세요."); break;
+                case Step.GoPlatform: EduGuide.Objective("승강장으로 나가세요."); break;
+                case Step.WearMask: EduGuide.Objective("대피용품함에서 마스크를 꺼내 착용하세요."); break;
+                case Step.PullPin: EduGuide.Objective("소화기 안전핀을 뽑으세요."); break;
+                case Step.Extinguish: EduGuide.Objective("계단을 등지고 불 아래쪽에 분사하세요."); break;
+                case Step.PutDown: EduGuide.Objective("소화기를 내려놓으세요."); break;
+                case Step.Flashlight: EduGuide.Objective("비상조명등함의 손전등을 켜세요."); break;
+                case Step.Evacuate: EduGuide.Objective("유도등을 따라 계단 위로 대피하세요."); break;
                 case Step.Done: Finish(); break;
             }
         }
@@ -103,7 +103,7 @@ namespace SubwayEdu
         {
             done = true;
             if (alarm) alarm.Stop();
-            EduGuide.Objective("챕터 2 완료");
+            EduGuide.Objective(""); // 완료는 긴 결과 창 하나만 (사용자 요청)
             EduSound.PlayAt(EduSound.Done, exitZone.transform.position);
             EduGuide.ShowResult("최종 완료 — 초기 화재 진압과 대피",
                 "● 소화기를 열차 안에서 먼저 확보했습니다.\n" +
