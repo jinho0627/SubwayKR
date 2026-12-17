@@ -23,13 +23,17 @@ namespace SubwayEdu
         public InputActionProperty resetButton = new InputActionProperty(
             new InputAction("Pitch Reset", InputActionType.Button, "<XRController>{RightHand}/thumbstickClicked"));
 
+        [Tooltip("오른쪽 스틱 원시 입력. XRI 기본 Turn 동작은 위쪽(텔레포트용)을 걸러내므로 따로 읽는다")]
+        public InputActionProperty stick = new InputActionProperty(
+            new InputAction("View Stick", InputActionType.Value, "<XRController>{RightHand}/{Primary2DAxis}") { expectedControlType = "Vector2" });
+
         XROrigin origin;
         Vector2 smooth;
         public float Pitch { get; private set; }
 
         void Awake() { origin = GetComponent<XROrigin>(); }
-        void OnEnable() { resetButton.action?.Enable(); if (turn) turn.enabled = false; }
-        void OnDisable() { resetButton.action?.Disable(); }
+        void OnEnable() { resetButton.action?.Enable(); stick.action?.Enable(); if (turn) turn.enabled = false; }
+        void OnDisable() { resetButton.action?.Disable(); stick.action?.Disable(); }
 
         static float Shape(float v, float dz) => Mathf.Abs(v) < dz ? 0 : Mathf.Sign(v) * Mathf.Pow(Mathf.InverseLerp(dz, 1, Mathf.Abs(v)), 2f);
 
@@ -37,7 +41,10 @@ namespace SubwayEdu
         {
             if (!origin || !turn || !origin.Camera) return;
             if (resetButton.action != null && resetButton.action.WasPressedThisFrame()) Level();
-            var v = turn.rightHandTurnInput.ReadValue();
+            // 시험 코드가 Turn 입력에 직접 값을 넣은 경우만 그 값을 쓰고, 평소에는 스틱 원시 값(상하좌우 모두)을 쓴다
+            var v = turn.rightHandTurnInput.inputSourceMode == UnityEngine.XR.Interaction.Toolkit.Inputs.Readers.XRInputValueReader.InputSourceMode.ManualValue
+                ? turn.rightHandTurnInput.ReadValue()
+                : (stick.action != null ? stick.action.ReadValue<Vector2>() : Vector2.zero);
             var raw = new Vector2(Shape(v.x, deadZone), Shape(v.y, deadZone));
             smooth = Vector2.Lerp(smooth, raw, 1 - Mathf.Exp(-smoothing * Time.deltaTime));
             if (smooth.sqrMagnitude < 1e-6f) return;
