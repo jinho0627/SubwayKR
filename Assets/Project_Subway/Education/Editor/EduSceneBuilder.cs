@@ -1026,7 +1026,7 @@ namespace SubwayEdu.EditorTools
                 }
             // 계단 입구 오른쪽(승강장에서 볼 때) 천장에 매단 사진 속 초록 비상구등, 화살표는 계단 쪽
             var sideSign = new GameObject("StairSideExitSign (비상구등)").transform; sideSign.SetParent(edu, false);
-            sideSign.position = new Vector3(20.3f, 3.12f, .45f); // 몸체 윗면이 천장 루버 아래(약 3.33 m)에 닿음 sideSign.rotation = Quaternion.LookRotation(Vector3.left);
+            sideSign.position = new Vector3(20.3f, 3.12f, .45f); // 몸체 윗면이 천장 루버 아래(약 3.33 m)에 닿음 sideSign.rotation = Quaternion.LookRotation(Vector3.forward); // 통로 방향(±Z)으로 양면, 화살표는 양쪽 모두 계단 쪽(+X)
             ExitSign(sideSign, "Edu_ExitSign_Left", Vector3.zero);
             // 5) 화재대피용품함(마스크 보관함) 위 비상등: 어두워도 함이 보이게 (항상 켜짐)
             var cab = imported.Find("StationEmergencyProps/EmergencySuppliesCabinet");
@@ -1059,6 +1059,11 @@ namespace SubwayEdu.EditorTools
             EduMeshKit.Part(root, "Panel", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, -.015f, 0), new Vector3(.40f, .30f, .012f)), "Edu_ExitSign_PanelEdge"), UnlitLamp("Edu_ExitSign_Edge", new Color(.55f, 1f, .8f)));
             var q = FloorQuad(.39f, .29f, 0); var v = q.vertices; for (int i = 0; i < v.Length; i++) v[i] = new Vector3(-v[i].x, v[i].z - .015f, .0065f); q.vertices = v; q.triangles = new[] { 0, 2, 1, 0, 3, 2 }; q.RecalculateNormals(); q.RecalculateBounds();
             EduMeshKit.Part(root, "Face", EduMeshKit.Save(q, "Edu_ExitSign_Face"), face);
+            // 뒷면: 좌우 반전 이미지 (앞에서 ←이면 뒤에서는 →, 둘 다 같은 곳을 가리킴)
+            var back = UnlitLamp("Edu_ExitSign_" + tex + "_Back", Color.white);
+            back.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Project_Subway/Education/Textures/" + (tex == "Edu_ExitSign_Left" ? "Edu_ExitSign_Right" : tex) + ".png"));
+            var qb = FloorQuad(.39f, .29f, 0); var vb = qb.vertices; for (int i = 0; i < vb.Length; i++) vb[i] = new Vector3(vb[i].x, vb[i].z - .015f, -.0065f); qb.vertices = vb; qb.RecalculateNormals(); qb.RecalculateBounds();
+            EduMeshKit.Part(root, "BackFace", EduMeshKit.Save(qb, "Edu_ExitSign_BackFace"), back);
             var g = new GameObject("ExitSignGlow", typeof(Light)); g.transform.SetParent(root, false); g.transform.localPosition = new Vector3(0, 0, .25f);
             var l = g.GetComponent<Light>(); l.type = LightType.Point; l.range = 1.6f; l.intensity = .5f; l.color = new Color(.3f, 1f, .6f); l.shadows = LightShadows.None;
         }
