@@ -222,5 +222,12 @@ namespace SubwayEdu.EditorTools
             v.frame.SetActive(on);
             var cam = UnityEngine.Camera.main.transform;
             return "mask " + on + " cam " + cam.position.ToString("F2") + " " + cam.eulerAngles.ToString("F0");
+        }    public static string LightsNear()
+        {
+            var p = System.IO.File.ReadAllText("Temp/ClaudeBridge/arg.txt").Trim().Split(','); var at = new UnityEngine.Vector3(float.Parse(p[0]), float.Parse(p[1]), float.Parse(p[2])); float rad = float.Parse(p[3]);
+            var sb = new System.Text.StringBuilder();
+            foreach (var l in UnityEngine.Object.FindObjectsByType<UnityEngine.Light>(UnityEngine.FindObjectsSortMode.None))
+                if (l.enabled && (l.transform.position - at).magnitude < rad) sb.AppendLine($"{UnityEditor.AnimationUtility.CalculateTransformPath(l.transform, null)} {l.type} I={l.intensity} R={l.range} col={l.color} pos={l.transform.position.ToString("F2")}");
+            System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", sb.ToString()); return "ok";
         }}
 }

@@ -354,6 +354,30 @@ namespace SubwayEdu.EditorTools
             return i;
         }
 
+        // 하부 콕크 모양: 회색 배관 가운데 주황빨강 볼밸브 몸체, 위 너트에서 옆으로 뻗은 납작한 긴 레버 (사용자 사진)
+        static void ReshapeBallValve(Transform cock, Transform leverT)
+        {
+            var red = EduMeshKit.Lit("Edu_BallValve_Red", new Color(.62f, .2f, .1f), .35f, .2f);
+            var handle = leverT.Find("CockHandle");
+            foreach (var n in new[] { "Hub", "Offset", "Red grip" }) { var x = handle.Find(n); if (x) x.gameObject.SetActive(false); }
+            foreach (var n in new[] { "ValveBody", "Neck", "Spindle", "Coupling", "Ferrule" })
+                foreach (Transform x in cock) if (x.name == n) x.gameObject.SetActive(false);
+            var endNut = leverT.Find("End nut"); if (endNut) endNut.gameObject.SetActive(false);
+            // 몸체: 배관 중심(레버 축 아래 .048 m)에 볼 몸체와 양쪽 육각 너트
+            var bodyRoot = new GameObject("BallValveBody").transform; bodyRoot.SetParent(cock, false);
+            bodyRoot.position = leverT.position + new Vector3(0, -.048f, 0); bodyRoot.rotation = cock.rotation;
+            EduMeshKit.Part(bodyRoot, "Ball", EduMeshKit.Save(EduMeshKit.Box(Vector3.zero, new Vector3(.07f, .062f, .058f)), "Edu_BallValve_Ball"), red);
+            EduMeshKit.Part(bodyRoot, "NutL", EduMeshKit.Save(EduMeshKit.Box(new Vector3(-.047f, 0, 0), new Vector3(.024f, .05f, .05f)), "Edu_BallValve_NutL"), red);
+            EduMeshKit.Part(bodyRoot, "NutR", EduMeshKit.Save(EduMeshKit.Box(new Vector3(.047f, 0, 0), new Vector3(.024f, .05f, .05f)), "Edu_BallValve_NutR"), red);
+            EduMeshKit.Part(bodyRoot, "Stem", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, .038f, 0), new Vector3(.022f, .02f, .022f)), "Edu_BallValve_Stem"), red);
+            // 레버: 축 위 사각 너트 + 왼쪽(-X)으로 뻗은 납작한 막대 (축과 함께 돈다)
+            EduMeshKit.Part(handle, "LeverNut", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, -.002f, 0), new Vector3(.03f, .016f, .03f)), "Edu_BallValve_LeverNut"), red);
+            EduMeshKit.Part(handle, "LeverBar", EduMeshKit.Save(EduMeshKit.Box(new Vector3(-.09f, .004f, 0), new Vector3(.17f, .006f, .022f)), "Edu_BallValve_LeverBar"), red);
+            var grip = handle.Find("GripAnchor"); if (grip) grip.localPosition = new Vector3(-.13f, .004f, 0);
+            foreach (var col in handle.GetComponents<Collider>()) Object.DestroyImmediate(col);
+            var bc = handle.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(-.08f, .004f, 0); bc.size = new Vector3(.2f, .04f, .05f);
+        }
+
         static EduConstrained Constrained(Transform t, EduConstrained.Mode mode, Vector3 axis, float min, float max, float complete, bool lockDone, params Collider[] cols)
         {
             ClearStatic(t.gameObject);
@@ -560,6 +584,7 @@ namespace SubwayEdu.EditorTools
             var cover = Constrained(hinge, EduConstrained.Mode.Rotate, Vector3.right, 0, 110, 70, false, hinge.Find("Cover/Enamel").GetComponent<Collider>());
             Info(cover, "하부 비상콕크 덮개 (좌석 아래)", "{hand} Grip으로 잡고 아래쪽을 몸 쪽으로 당겨 열기", "", .75f);
             var leverT = t.Find("LeverPivot");
+            ReshapeBallValve(t, leverT); // 사진처럼 볼밸브 + 납작한 긴 레버
             // 수평 손잡이: 안쪽(벽과 나란한 위치)에서 몸 쪽으로 90° 당겨 돌린다 (세로축 회전)            
             var lever = Constrained(leverT, EduConstrained.Mode.Rotate, Vector3.down, 0, 90, 75, true, leverT.Find("CockHandle").GetComponent<Collider>());
             lever.useTwist = false; lever.completeEitherWay = false;
@@ -785,7 +810,7 @@ namespace SubwayEdu.EditorTools
                 var lk = lt.gameObject.AddComponent<EduLock>(); lk.requires = panel; lk.message = "비상조명등함 덮개를 먼저 들어 올리세요.";
                 var beamGo = new GameObject("Beam", typeof(Light)); beamGo.transform.SetParent(lt, false);
                 beamGo.transform.localPosition = new Vector3(0, .27f, 0); beamGo.transform.localRotation = Quaternion.Euler(-90, 0, 0);
-                var l = beamGo.GetComponent<Light>(); l.type = LightType.Spot; l.range = 16; l.spotAngle = 44; l.innerSpotAngle = 20; l.intensity = 14; l.color = new Color(1, .96f, .86f); l.shadows = LightShadows.None; l.enabled = false;
+                var l = beamGo.GetComponent<Light>(); l.type = LightType.Spot; l.range = 16; l.spotAngle = 44; l.innerSpotAngle = 20; l.intensity = 5; l.color = new Color(1, .96f, .86f); l.shadows = LightShadows.None; l.enabled = false;
                 var lens = lt.Find("Lens").GetComponent<Renderer>(); lens.sharedMaterial = lensMat;
                 var f = lt.gameObject.AddComponent<FlashlightTool>(); f.beam = l; f.lens = lens;
                 Info(f, "휴대용 비상조명등 (손전등)", "{hand} Grip으로 꺼내기", "{hand} Trigger: 켜기/끄기", .2f);
@@ -794,7 +819,7 @@ namespace SubwayEdu.EditorTools
             // 어두울 때 찾을 수 있게 작은 표시등
             var ind = new GameObject("CabinetIndicatorLight", typeof(Light)); ind.transform.SetParent(edu);
             ind.transform.position = cab.position + new Vector3(-.35f, .45f, 0);
-            var il = ind.GetComponent<Light>(); il.type = LightType.Point; il.range = 1.6f; il.intensity = .6f; il.color = new Color(1f, .85f, .55f); il.shadows = LightShadows.None;
+            var il = ind.GetComponent<Light>(); il.type = LightType.Point; il.range = 1.2f; il.intensity = .25f; il.color = new Color(1f, .85f, .55f); il.shadows = LightShadows.None;
             return (panel, lamps.ToArray());
         }
 
@@ -961,7 +986,7 @@ namespace SubwayEdu.EditorTools
                 EduMeshKit.Part(lens, "Lens", EduMeshKit.Save(EduMeshKit.Cylinder(Vector3.zero, new Vector3(0, 0, .006f), .05f, 24), "Edu_IndicatorLens"), redLamp);
                 var lg = new GameObject("IndicatorGlow (표시등)", typeof(Light)); lg.transform.SetParent(t.name == "Indicator" ? t : t.parent, false);
                 lg.transform.position = r.bounds.center;
-                var ll = lg.GetComponent<Light>(); ll.type = LightType.Point; ll.range = .8f; ll.intensity = .45f; ll.color = new Color(1f, .15f, .1f); ll.shadows = LightShadows.None;
+                var ll = lg.GetComponent<Light>(); ll.type = LightType.Point; ll.range = .6f; ll.intensity = .2f; ll.color = new Color(1f, .15f, .1f); ll.shadows = LightShadows.None;
                 lamps++;
             }
             Log($"indicator lamps on {lamps}");
@@ -1043,7 +1068,7 @@ namespace SubwayEdu.EditorTools
                 // 비상구등 자체는 계단 입구 오른쪽 벽으로 옮김 (사용자 요청). 함을 비추는 빛만 남김
                 var ll = new GameObject("CabLampLight", typeof(Light)); ll.transform.SetParent(lampRoot, false);
                 ll.transform.position = new Vector3(b.center.x, b.center.y + .2f, b.center.z) + outDir * (b.extents.x + .7f); // 함 앞 가운데에서 은은하게 (등 본체 없음)
-                var l = ll.GetComponent<Light>(); l.type = LightType.Point; l.range = 2.2f; l.intensity = .4f; l.color = new Color(1f, .93f, .8f); l.shadows = LightShadows.None;
+                var l = ll.GetComponent<Light>(); l.type = LightType.Point; l.range = 1.6f; l.intensity = .1f; l.color = new Color(1f, .93f, .8f); l.shadows = LightShadows.None;
             }
             Log($"station dressing: removed {removed}, station signs {signs}, floor guides {guides}, cabinet lamp {(cab ? 1 : 0)}");
         }
@@ -1065,7 +1090,7 @@ namespace SubwayEdu.EditorTools
             var qb = FloorQuad(.39f, .29f, 0); var vb = qb.vertices; for (int i = 0; i < vb.Length; i++) vb[i] = new Vector3(vb[i].x, vb[i].z - .015f, -.0065f); qb.vertices = vb; qb.RecalculateNormals(); qb.RecalculateBounds();
             EduMeshKit.Part(root, "BackFace", EduMeshKit.Save(qb, "Edu_ExitSign_BackFace"), back);
             var g = new GameObject("ExitSignGlow", typeof(Light)); g.transform.SetParent(root, false); g.transform.localPosition = new Vector3(0, 0, .25f);
-            var l = g.GetComponent<Light>(); l.type = LightType.Point; l.range = 1.6f; l.intensity = .5f; l.color = new Color(.3f, 1f, .6f); l.shadows = LightShadows.None;
+            var l = g.GetComponent<Light>(); l.type = LightType.Point; l.range = .8f; l.intensity = .02f; l.color = new Color(.3f, 1f, .6f); l.shadows = LightShadows.None;
         }
 
         static Mesh FloorQuad(float w, float l, float y)

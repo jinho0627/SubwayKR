@@ -22,7 +22,7 @@ namespace SubwayEdu.EditorTools
             {
                 src = Camera.main;
                 if (!src) return "no main camera";
-                pos = src.transform.position; rot = src.transform.rotation; fov = 90; file = p[1];
+                pos = src.transform.position; rot = src.transform.rotation; fov = p.Length > 2 ? float.Parse(p[2]) : 90; file = p[1];
             }
             else
             {

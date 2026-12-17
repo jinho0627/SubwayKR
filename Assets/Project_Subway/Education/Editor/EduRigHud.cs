@@ -150,17 +150,18 @@ namespace SubwayEdu.EditorTools
             var g = new GameObject("MaskVision");
             g.transform.SetParent(cam, false);
             var vision = g.AddComponent<EduMaskVision>();
-            // 마스크(mask3_200) 모양: 은색 후드에 가로로 넓은 둥근 사각 창, 창 둘레는 검은 고무 패킹.
-            // 안에서 보면 창 밖은 후드 안쪽(어두운 회색)으로 가려지고 창 안은 색 변화 없이 그대로 보인다.
-            const float z = .21f, a = .165f, b = .098f, r = .042f, gasket = .014f;
+            // 마스크 시야: 위·아래만 조금 가림 (세로 시야의 위 약 6%, 아래 약 9%). 양옆은 그대로, 색 변화 없음.
+            // 기준: 헤드셋 세로 시야 약 96° → z 에서 화면 끝 높이 ≈ z × 1.11
+            const float z = .21f, top = .205f, bottom = -.19f, gasket = .012f;
             var hoodMat = EduSceneBuilder.UnlitLamp("MaskVision_Hood_Opaque", new Color(.16f, .16f, .17f));
             var gasketMat = EduSceneBuilder.UnlitLamp("MaskVision_Gasket_Opaque", new Color(.03f, .03f, .03f));
             var frame = new GameObject("Frame").transform; frame.SetParent(g.transform, false);
-            EduMeshKit.Part(frame, "VisorGasket", EduMeshKit.Save(RoundRing(a, b, r, gasket, 0, z, z), "MaskVision_Gasket"), gasketMat);
-            EduMeshKit.Part(frame, "Hood", EduMeshKit.Save(RoundRing(a + gasket, b + gasket, r + gasket, .55f, .12f, z + .0005f, z - .07f), "MaskVision_Hood"), hoodMat);
-            // 시야 아래쪽 안내 문구
+            EduMeshKit.Part(frame, "HoodTop", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, top + gasket + .2f, z + .001f), new Vector3(2f, .4f, .001f)), "MaskVision_HoodTop"), hoodMat);
+            EduMeshKit.Part(frame, "HoodBottom", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, bottom - gasket - .2f, z + .001f), new Vector3(2f, .4f, .001f)), "MaskVision_HoodBottom"), hoodMat);
+            EduMeshKit.Part(frame, "GasketTop", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, top + gasket / 2, z), new Vector3(2f, gasket, .001f)), "MaskVision_GasketTop"), gasketMat);
+            EduMeshKit.Part(frame, "GasketBottom", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, bottom - gasket / 2, z), new Vector3(2f, gasket, .001f)), "MaskVision_GasketBottom"), gasketMat);            // 시야 아래쪽 안내 문구
             var tg = new GameObject("MaskNotice", typeof(RectTransform)); tg.transform.SetParent(frame, false);
-            tg.transform.localPosition = new Vector3(0, (-b - gasket - .024f) * .7f, .147f); // 후드 면보다 앞(눈 쪽)에 두어 가려지지 않게
+            tg.transform.localPosition = new Vector3(0, (bottom - gasket - .016f) * .7f, .147f); // 아래 가림 띠 위, 후드 면보다 앞(눈 쪽)
             var tmp = tg.AddComponent<TMPro.TextMeshPro>();
             tmp.font = EduFont.Get(); tmp.text = "마스크 착용중 (시야제한)";
             tmp.rectTransform.sizeDelta = new Vector2(.18f, .018f);
