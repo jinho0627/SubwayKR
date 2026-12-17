@@ -1027,9 +1027,9 @@ namespace SubwayEdu.EditorTools
             var eg = new GameObject("ExitGuideLight (유도등)", typeof(Light)); eg.transform.SetParent(edu);
             eg.transform.position = new Vector3(20.45f, 2.75f, 2.54f);
             var el = eg.GetComponent<Light>(); el.type = LightType.Point; el.range = 3.2f; el.intensity = .8f; el.color = new Color(.3f, 1f, .45f); el.shadows = LightShadows.None;
-            // 계단 입구 오른쪽(승강장에서 볼 때) 천장 아래 벽: 사진 속 초록 비상구등, 화살표는 계단 쪽
+            // 계단 입구 오른쪽(승강장에서 볼 때) 천장에 매단 사진 속 초록 비상구등, 화살표는 계단 쪽
             var sideSign = new GameObject("StairSideExitSign (비상구등)").transform; sideSign.SetParent(edu, false);
-            sideSign.position = new Vector3(20.62f, 2.95f, .55f); sideSign.rotation = Quaternion.LookRotation(Vector3.left);
+            sideSign.position = new Vector3(20.3f, 3.12f, .45f); // 몸체 윗면이 천장 루버 아래(약 3.33 m)에 닿음 sideSign.rotation = Quaternion.LookRotation(Vector3.left);
             ExitSign(sideSign, "Edu_ExitSign_Left", Vector3.zero);
             // 5) 화재대피용품함(마스크 보관함) 위 비상등: 어두워도 함이 보이게 (항상 켜짐)
             var cab = imported.Find("StationEmergencyProps/EmergencySuppliesCabinet");
