@@ -150,20 +150,53 @@ namespace SubwayEdu.EditorTools
             var g = new GameObject("MaskVision");
             g.transform.SetParent(cam, false);
             var vision = g.AddComponent<EduMaskVision>();
-            // 일반 시야보다 좁은 직사각형 창 + 안쪽에서 보이는 마스크 테두리 (색조 없음)
-            var frameMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.158f, .088f), new Vector2(.60f, .50f), .21f, .06f), "MaskVision_Frame");
-            var gasketMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.135f, .070f), new Vector2(.148f, .080f), .2095f, 0f), "MaskVision_Gasket");
-            var rimMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.148f, .080f), new Vector2(.160f, .090f), .2092f, 0f), "MaskVision_Rim");
-            var hoodMat = EduSceneBuilder.UnlitLamp("MaskVision_Hood_Opaque", new Color(.09f, .085f, .08f)); // 완전히 가림
-            var gasketMat = EduSceneBuilder.UnlitLamp("MaskVision_Gasket_Opaque", new Color(.02f, .02f, .02f));
-            var rimMat = EduSceneBuilder.UnlitLamp("MaskVision_Rim_Opaque", new Color(.55f, .36f, .06f));
+            // 마스크(mask3_200) 모양: 은색 후드에 가로로 넓은 둥근 사각 창, 창 둘레는 검은 고무 패킹.
+            // 안에서 보면 창 밖은 후드 안쪽(어두운 회색)으로 가려지고 창 안은 색 변화 없이 그대로 보인다.
+            const float z = .21f, a = .165f, b = .098f, r = .042f, gasket = .014f;
+            var hoodMat = EduSceneBuilder.UnlitLamp("MaskVision_Hood_Opaque", new Color(.16f, .16f, .17f));
+            var gasketMat = EduSceneBuilder.UnlitLamp("MaskVision_Gasket_Opaque", new Color(.03f, .03f, .03f));
             var frame = new GameObject("Frame").transform; frame.SetParent(g.transform, false);
-            EduMeshKit.Part(frame, "Hood", frameMesh, hoodMat);
-            EduMeshKit.Part(frame, "VisorRim", rimMesh, rimMat);      // 노란 후드 테두리가 창 둘레에 보임
-            EduMeshKit.Part(frame, "VisorGasket", gasketMesh, gasketMat); // 창 안쪽 검은 고무 패킹
+            EduMeshKit.Part(frame, "VisorGasket", EduMeshKit.Save(RoundRing(a, b, r, gasket, 0, z, z), "MaskVision_Gasket"), gasketMat);
+            EduMeshKit.Part(frame, "Hood", EduMeshKit.Save(RoundRing(a + gasket, b + gasket, r + gasket, .55f, .12f, z + .0005f, z - .07f), "MaskVision_Hood"), hoodMat);
+            // 시야 아래쪽 안내 문구
+            var tg = new GameObject("MaskNotice", typeof(RectTransform)); tg.transform.SetParent(frame, false);
+            tg.transform.localPosition = new Vector3(0, (-b - gasket - .024f) * .7f, .147f); // 후드 면보다 앞(눈 쪽)에 두어 가려지지 않게
+            var tmp = tg.AddComponent<TMPro.TextMeshPro>();
+            tmp.font = EduFont.Get(); tmp.text = "마스크 착용중 (시야제한)";
+            tmp.rectTransform.sizeDelta = new Vector2(.18f, .018f);
+            tmp.enableAutoSizing = true; tmp.fontSizeMin = .05f; tmp.fontSizeMax = 2f;
+            tmp.alignment = TMPro.TextAlignmentOptions.Center; tmp.color = new Color(.92f, .92f, .9f, .95f);
+            tmp.enableWordWrapping = false;
             vision.frame = frame.gameObject;
             frame.gameObject.SetActive(false);
             return vision;
+        }
+
+        // 둥근 사각 고리: 안쪽 (a,b,r) 곡선에서 바깥으로 width 만큼. 바깥쪽 모서리 반지름은 r + width + extraR
+        static Mesh RoundRing(float a, float b, float r, float width, float extraR, float zIn, float zOut)
+        {
+            var v = new System.Collections.Generic.List<Vector3>(); var t = new System.Collections.Generic.List<int>();
+            const int K = 10;
+            var cs = new[] { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(-1, -1), new Vector2(1, -1) };
+            int n = 0;
+            for (int q = 0; q < 4; q++)
+                for (int k = 0; k <= K; k++)
+                {
+                    float ang = (q * 90 + 90f * k / K) * Mathf.Deg2Rad; var d = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                    var ci = new Vector2(cs[q].x * (a - r), cs[q].y * (b - r));
+                    float R = r + width + extraR, A = a + width, B = b + width;
+                    var co = new Vector2(cs[q].x * (A - R), cs[q].y * (B - R));
+                    v.Add(new Vector3(ci.x + d.x * r, ci.y + d.y * r, zIn));
+                    v.Add(new Vector3(co.x + d.x * R, co.y + d.y * R, zOut));
+                    n++;
+                }
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n; int i0 = i * 2, i1 = i * 2 + 1, j0 = j * 2, j1 = j * 2 + 1;
+                t.AddRange(new[] { i0, j0, j1, i0, j1, i1 });
+            }
+            var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            return m;
         }
 
         // ---------------- HUD ----------------
