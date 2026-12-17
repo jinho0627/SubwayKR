@@ -65,7 +65,7 @@ namespace SubwayEdu
 
         void Start()
         {
-            EduGuide.Situation("연습 — 재난이 없는 밝은 역입니다. 장치의 위치와 조작을 익히세요.\nGrip(가운뎃손가락) 누르고 있기 = 잡기 · Trigger(검지) = 잡은 물건 작동 · 왼쪽 스틱 이동 · 오른쪽 스틱 = 시야 돌리기(누르면 수평) · A 점프 · B 앉기/일어서기");
+            EduGuide.Situation("연습 — 재난이 없는 밝은 역입니다. 장치의 위치와 조작을 익히세요.");
             if (teleport) teleport.onTeleported += () => Mark(Item.Teleport);
             if (lowerCock) lowerCock.onReleased.AddListener(() => Mark(Item.LowerCock));
             if (upperHandle) upperHandle.onReleased.AddListener(() => Mark(Item.UpperHandle));
