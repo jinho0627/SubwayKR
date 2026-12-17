@@ -92,6 +92,7 @@ namespace SubwayEdu.EditorTools
             var (lampPanel, lamps) = BuildLampCabinet();
             ImportScenarioProps(kind); // 시나리오 씬의 비상용품함(마스크 보관함)을 이 단계에서 가져와 그대로 사용
             var (mask, cabDoor) = BuildReliefCabinet(rig.vision);
+            StationDressing(); // 소품 정리·역 이름·바닥 유도등·비상용품함 비상등·유도등 상시 점등 (모든 씬)
 
             var platformZone = Zone("Zone_Platform", new Vector3(18f, 1.2f, 2.5f), new Vector3(5.2f, 2.6f, 23.8f), "");
             var exitZone = Zone("Zone_ExitTop", new Vector3(28.2f, 3.9f, 2.54f), new Vector3(2.6f, 2.2f, 3.4f), "");
@@ -342,11 +343,8 @@ namespace SubwayEdu.EditorTools
         // 정전·화재 장: 가져온 소품의 조명은 끄고, 바닥 유도등(비상전원)만 밝게 남긴다
         static void ApplyBlackoutToImported()
         {
-            foreach (var l in imported.GetComponentsInChildren<Light>(true)) l.enabled = false;
-            var guide = EduMeshKit.Lit("Edu_FloorGuide_Lit", new Color(.2f, .9f, .35f), .3f, 0, new Color(.25f, 1.6f, .45f));
-            int n = 0;
-            foreach (var r in imported.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "Lit panel" && r.transform.parent && r.transform.parent.name == "FloorGuideLight")) { r.sharedMaterial = guide; n++; }
-            Log($"blackout: floor guide lights kept lit {n}");
+            foreach (var l in imported.GetComponentsInChildren<Light>(true)) if (l.name != "CabLampLight" && !l.name.StartsWith("IndicatorGlow")) l.enabled = false; // 비상등·표시등은 비상전원
+            // 바닥 유도등은 StationDressing에서 항상 켜진 사진 모양으로 바꿈
         }
         // ---------------- 공통 부품 ----------------
         static EduInfo Info(Component c, string name, string howTo, string held = "", float reach = 0)
@@ -933,13 +931,6 @@ namespace SubwayEdu.EditorTools
             var dimMat = EduMeshKit.Lit("Edu_TrainLightPanel_Dim", new Color(.55f, .55f, .52f), .5f, 0, new Color(.18f, .17f, .15f));
             foreach (var r in All().Select(t => t.GetComponent<Renderer>()).Where(r => r && r.sharedMaterials.Any(m => m && m.name == "Car_Train1009")))
                 r.sharedMaterials = r.sharedMaterials.Select(m => m && m.name == "Car_Train1009" ? dimMat : m).ToArray();
-            // 유도·출구 표지는 자체 발광으로 보이게
-            foreach (var n in new[] { "Way Label", "Exit Label", "Overhead sign" })
-                foreach (var t in All().Where(t => t.name == n).ToArray())
-                {
-                    var r = t.GetComponent<Renderer>(); if (!r) continue;
-                    r.sharedMaterials = r.sharedMaterials.Select(m => EmissiveCopy(m)).ToArray();
-                }
             // 소화전·발신기 위치 표시등은 비상전원으로 항상 켜져 있다 (빨간 발광 + 작은 빨간 빛)
             var redLamp = UnlitLamp("Edu_HydrantIndicator_On", new Color(1f, .16f, .1f)); // 조명과 상관없이 항상 밝은 빨강
             int lamps = 0;
@@ -976,13 +967,98 @@ namespace SubwayEdu.EditorTools
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = fire ? new Color(.03f, .028f, .03f) : new Color(.022f, .024f, .03f);
             RenderSettings.reflectionIntensity = .15f;
-            // 비상구 방향 표시: 계단 입구 위 초록 유도등 (작은 광원 1개)
-            var g = new GameObject("ExitGuideLight (유도등)", typeof(Light)); g.transform.SetParent(edu);
-            g.transform.position = new Vector3(20.45f, 2.75f, 2.54f);
-            var l2 = g.GetComponent<Light>(); l2.type = LightType.Point; l2.range = 3.2f; l2.intensity = .8f; l2.color = new Color(.3f, 1f, .45f); l2.shadows = LightShadows.None;
-            Label(edu, "비상구 ↑ 계단으로", new Vector3(20.62f, 2.45f, 2.54f), 90, .9f, 40, new Color(.0f, .55f, .2f, 1));
         }
 
+        // ---------------- 역사 정리 (모든 씬) ----------------
+        static void StationDressing()
+        {
+            // 1) 쓰지 않는 역사 소품 제거 (사용자 요청): AED, 화재 안내 포스터, SOS 전화·소화기 기둥
+            int removed = 0;
+            foreach (var n in new[] { "AEDStand", "FireInstructionPoster", "SOSPhoneExtinguisherColumn" })
+            {
+                var t = imported.Find("StationEmergencyProps/" + n);
+                if (t) { Object.DestroyImmediate(t.gameObject); removed++; }
+            }
+            // 2) 역 이름: 왼쪽 상상, 오른쪽 부기 (원본 텍스처는 두고 교육용 사본 사용)
+            var stTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Project_Subway/Education/Textures/Edu_Station.png");
+            int signs = 0;
+            if (stTex)
+            {
+                Material stMat = null;
+                foreach (var r in All().Select(t => t.GetComponent<Renderer>()).Where(r => r && r.sharedMaterials.Any(m => m && m.name == "Sign_Station")).ToArray())
+                {
+                    if (!stMat)
+                    {
+                        var src = r.sharedMaterials.First(m => m && m.name == "Sign_Station");
+                        string path = EduMeshKit.MatDir + "Edu_Sign_Station.mat";
+                        stMat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                        if (!stMat) { stMat = new Material(src); AssetDatabase.CreateAsset(stMat, path); } else stMat.CopyPropertiesFromMaterial(src);
+                        stMat.SetTexture("_BaseMap", stTex); if (stMat.HasProperty("_MainTex")) stMat.SetTexture("_MainTex", stTex);
+                        if (stMat.HasProperty("_EmissionMap")) stMat.SetTexture("_EmissionMap", stTex);
+                        EditorUtility.SetDirty(stMat);
+                    }
+                    r.sharedMaterials = r.sharedMaterials.Select(m => m && m.name == "Sign_Station" ? stMat : m).ToArray();
+                    signs++;
+                }
+            }
+            // 3) 바닥 비상유도등: 실제 사진 모양 (스테인리스 판 + 흰 발광면에 초록 화살표·비상구 그림), 항상 켜짐
+            var guideTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Project_Subway/Education/Textures/Edu_FloorGuide.png");
+            var lit = UnlitLamp("Edu_FloorGuide_Photo", Color.white); lit.SetTexture("_BaseMap", guideTex);
+            var steel = EduMeshKit.Lit("Edu_FloorGuide_Steel", new Color(.72f, .73f, .74f), .55f, .8f);
+            var plate = EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, .004f, 0), new Vector3(.20f, .008f, .32f)), "Edu_FloorGuide_Plate");
+            var face = EduMeshKit.Save(FloorQuad(.125f, .245f, .0085f), "Edu_FloorGuide_Face");
+            int guides = 0;
+            foreach (var g in All().Where(t => t.name == "FloorGuideLight").ToArray())
+            {
+                for (int i = g.childCount - 1; i >= 0; i--) Object.DestroyImmediate(g.GetChild(i).gameObject);
+                foreach (var r in g.GetComponents<Renderer>()) r.enabled = false;
+                EduMeshKit.Part(g, "Plate", plate, steel);
+                EduMeshKit.Part(g, "Lit panel", face, lit); // 화살표가 이 물체의 앞(+Z), 즉 계단 쪽을 가리킴
+                guides++;
+            }
+            // 4) 계단 유도·출구 표지는 항상 자체 발광 (연습 씬 포함)
+            foreach (var n in new[] { "Way Label", "Exit Label", "Overhead sign" })
+                foreach (var t in All().Where(t => t.name == n).ToArray())
+                {
+                    var r = t.GetComponent<Renderer>(); if (!r) continue;
+                    r.sharedMaterials = r.sharedMaterials.Select(m => EmissiveCopy(m)).ToArray();
+                }
+            var eg = new GameObject("ExitGuideLight (유도등)", typeof(Light)); eg.transform.SetParent(edu);
+            eg.transform.position = new Vector3(20.45f, 2.75f, 2.54f);
+            var el = eg.GetComponent<Light>(); el.type = LightType.Point; el.range = 3.2f; el.intensity = .8f; el.color = new Color(.3f, 1f, .45f); el.shadows = LightShadows.None;
+            Label(edu, "비상구 ↑ 계단으로", new Vector3(20.62f, 2.45f, 2.54f), 90, .9f, 40, new Color(.0f, .55f, .2f, 1));
+            // 5) 화재대피용품함(마스크 보관함) 위 비상등: 어두워도 함이 보이게 (항상 켜짐)
+            var cab = imported.Find("StationEmergencyProps/EmergencySuppliesCabinet");
+            if (cab)
+            {
+                var b = new Bounds(cab.position, Vector3.zero);
+                foreach (var r in cab.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+                var outDir = -cab.forward; if (Vector3.Dot(outDir, Vector3.left) < 0) outDir = cab.forward; // 승강장 쪽(-X)
+                outDir = Vector3.ProjectOnPlane(outDir, Vector3.up).normalized;
+                var lampRoot = new GameObject("CabinetEmergencyLamp (비상등)").transform; lampRoot.SetParent(cab, true);
+                float frontX = Vector3.Dot(b.center, outDir) + Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(outDir.x), 0, Mathf.Abs(outDir.z))));
+                lampRoot.position = new Vector3(0, b.max.y + .07f, 0) + new Vector3(b.center.x, 0, b.center.z) + outDir * (frontX - Vector3.Dot(b.center, outDir) - .06f);
+                lampRoot.rotation = Quaternion.LookRotation(outDir);
+                var housing = EduMeshKit.Lit("Edu_CabLamp_Housing", new Color(.9f, .9f, .88f), .4f);
+                EduMeshKit.Part(lampRoot, "Housing", EduMeshKit.Save(EduMeshKit.Box(Vector3.zero, new Vector3(.32f, .10f, .08f)), "Edu_CabLamp_Housing"), housing);
+                EduMeshKit.Part(lampRoot, "Lens", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, -.005f, .041f), new Vector3(.26f, .06f, .006f)), "Edu_CabLamp_Lens"), UnlitLamp("Edu_CabLamp_On", new Color(1f, .97f, .85f)));
+                Label(lampRoot, "비상용품 · 방독마스크", new Vector3(0, .1f, .04f), 180, .5f, 26, new Color(.75f, .05f, .05f, 1));
+                var ll = new GameObject("CabLampLight", typeof(Light)); ll.transform.SetParent(lampRoot, false);
+                ll.transform.localPosition = new Vector3(0, .05f, .55f); ll.transform.localRotation = Quaternion.Euler(38, 180, 0); // 함 앞쪽 위에서 함 정면을 비춤
+                var l = ll.GetComponent<Light>(); l.type = LightType.Spot; l.spotAngle = 95; l.range = 3.2f; l.intensity = 3.5f; l.color = new Color(1f, .95f, .85f); l.shadows = LightShadows.None;
+            }
+            Log($"station dressing: removed {removed}, station signs {signs}, floor guides {guides}, cabinet lamp {(cab ? 1 : 0)}");
+        }
+
+        static Mesh FloorQuad(float w, float l, float y)
+        {
+            var m = new Mesh();
+            m.vertices = new[] { new Vector3(-w / 2, y, -l / 2), new Vector3(-w / 2, y, l / 2), new Vector3(w / 2, y, l / 2), new Vector3(w / 2, y, -l / 2) };
+            m.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
+            m.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            m.RecalculateNormals(); m.RecalculateBounds();
+            return m;
+        }
         static Material UnlitLamp(string name, Color c)
         {
             string path = EduMeshKit.MatDir + name + ".mat";
