@@ -584,7 +584,6 @@ namespace SubwayEdu.EditorTools
             var cover = Constrained(hinge, EduConstrained.Mode.Rotate, Vector3.right, 0, 110, 70, false, hinge.Find("Cover/Enamel").GetComponent<Collider>());
             Info(cover, "하부 비상콕크 덮개 (좌석 아래)", "{hand} Grip으로 잡고 아래쪽을 몸 쪽으로 당겨 열기", "", .75f);
             var leverT = t.Find("LeverPivot");
-            ReshapeBallValve(t, leverT); // 사진처럼 볼밸브 + 납작한 긴 레버
             // 수평 손잡이: 안쪽(벽과 나란한 위치)에서 몸 쪽으로 90° 당겨 돌린다 (세로축 회전)            
             var lever = Constrained(leverT, EduConstrained.Mode.Rotate, Vector3.down, 0, 90, 75, true, leverT.Find("CockHandle").GetComponent<Collider>());
             lever.useTwist = false; lever.completeEitherWay = false;
