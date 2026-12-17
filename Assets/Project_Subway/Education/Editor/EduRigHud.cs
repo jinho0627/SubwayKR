@@ -287,8 +287,7 @@ namespace SubwayEdu.EditorTools
             var dark = new Color(0, 0, 0, .62f);
             guide.situationText = MakeText(canvasGo.transform, "Situation", new Vector2(0, 262), new Vector2(860, 118), 26, new Color(.85f, .88f, .92f), dark);
             guide.objectiveText = MakeText(canvasGo.transform, "Objective", new Vector2(0, 140), new Vector2(860, 118), 32, new Color(1f, .9f, .35f), new Color(0, 0, 0, .72f), FontStyle.Bold);
-            // 장치 조작법 창(Hint)은 사용자 요청으로 뺌: 만들지 않고 EduGuide.Hint 는 아무것도 표시하지 않는다
-            guide.hintText = null;
+            guide.hintText = MakeText(canvasGo.transform, "Hint", new Vector2(0, 44), new Vector2(760, 64), 26, new Color(.55f, .95f, 1f), dark);
             guide.toastText = MakeText(canvasGo.transform, "Toast", new Vector2(0, -40), new Vector2(820, 90), 26, Color.white, new Color(.45f, .22f, .02f, .82f));
             guide.subtitleText = MakeText(canvasGo.transform, "Subtitle", new Vector2(0, -250), new Vector2(860, 84), 26, Color.white, new Color(0, 0, 0, .78f));
             var audio = canvasGo.AddComponent<AudioSource>(); audio.playOnAwake = false; audio.spatialBlend = 0;
