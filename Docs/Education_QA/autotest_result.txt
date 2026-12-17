@@ -1,0 +1,158 @@
+mode all
+PASS 연습 씬 진행 관리자 
+PASS 시작 버튼 처음엔 꺼짐 
+PASS 플랫폼 텔레포트 표식 처음엔 꺼짐 
+shot practice_start
+PASS 텔레포트 이동 (13.35, 0.02, 14.60)
+PASS 잡기: 인터폰 호출 버튼 (오른손) 
+shot practice_intercom
+PASS 인터폰 통화 완료 
+PASS 잡기: 소화기 본체 (오른손) 
+PASS 핀 전 Trigger: 분사 안 됨 
+PASS 잡기: 안전핀 (왼손) 
+PASS 안전핀 제거 
+PASS 물건 든 채 오른쪽 스틱: 시야 고정·물건만 회전 cam=0.0 obj=66.5
+PASS 핀 제거 후에도 본체는 같은 손이 계속 듦 
+PASS 노즐 안 잡으면 본체 손 Trigger로 분사 안 됨 
+PASS 잡기: 소화기 노즐 (반대 손) (왼손) 
+PASS 노즐 잡으면 사용 상태 + 본체는 오른손 
+PASS 빗나간 조준은 진압 안 됨 sprayed=0.00
+shot spray_Practice
+PASS 목표 조준 분사로 완료 t=2.0s
+PASS Trigger 놓으면 분사 정지 
+PASS 노즐 놓으면 사용 상태 해제 
+PASS 내려놓은 소화기가 바닥에 떨어짐 (14.21, 0.07, 15.90)
+PASS 잡기 막힘: 출입문 (잠김) (오른손) [released: sel=False ownerSel=- removed=False handDist=1.620 toast=출입문이 잠겨 있습니다. 비상개방장치(하부 콕크 또는 상부 핸들)를 먼저 조작하세요.]
+PASS 잠긴 출입문은 안 움직임 
+PASS 잡기 막힘: 하부 콕크 레버 (덮개 닫힘) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.154 toast=덮개를 먼저 여세요.]
+PASS 덮개 닫힌 레버는 안 돌아감 
+PASS 잡기: 하부 비상콕크 덮개 (오른손) 
+PASS 열림: 하부 비상콕크 덮개 value=88
+PASS 잡기: 하부 비상콕크 레버/핸들 (오른손) 
+PASS 해제: 하부 비상콕크 value=75
+PASS 잡기: 상부 비상핸들 덮개 (왼손) 
+PASS 열림: 상부 비상핸들 덮개 value=88
+PASS 잡기: 상부 비상핸들 레버/핸들 (왼손) 
+PASS 해제: 상부 비상핸들 value=75
+PASS 레버만으로는 문이 자동으로 안 열림 
+PASS 공기 빠짐 대기 후 문 잠금 해제 
+shot practice_door_released
+PASS 잡기: 출입문 일부 (오른손) 
+PASS 폭이 부족하면 통과 불가 width=0.30
+PASS 잡기: 출입문 나머지 (오른손) 
+PASS 출입문 통과 가능 width=0.66
+PASS 잡기 막힘: 스크린도어 문짝 (잠김) (오른손) [released: sel=False ownerSel=- removed=False handDist=1.674 toast=스크린도어는 열차 문과 따로 잠겨 있습니다. 문짝의 열차 쪽 비상 손잡이를 당기세요.]
+PASS 스크린도어: 손잡이 전엔 안 열림 
+PASS 잡기: 스크린도어 비상 손잡이 (오른손) 
+PASS 스크린도어 손잡이 당김 → 문짝 잠금 해제 
+PASS 잡기: 스크린도어 문짝 (오른손) 
+PASS 스크린도어 통과 가능 폭 width=0.86
+PASS 문 두 개가 열린 뒤 승강장 텔레포트 표식 켜짐 
+shot practice_doors_open
+PASS 잡기 막힘: 마스크 (보관함 문 닫힘) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.310 toast=연습 완료: 스크린도어 수동개방레버 → 문 열기]
+PASS 잡기: 비상용품함 문 (왼손) 
+PASS 열림: 비상용품함 문 (옆으로 밀기) value=0.49
+PASS 잡기: 마스크 (오른손) 
+PASS 마개 있으면 착용 안 됨 
+PASS 잡기: 정화통 앞마개 (왼손) 
+PASS 앞마개 제거 
+PASS 뒷마개 남으면 착용 안 됨 
+PASS 잡기: 정화통 뒷마개 (왼손) 
+PASS 뒷마개 제거, 정화통은 남음 
+shot practice_mask_caps
+PASS 마스크 착용 (든 손 Trigger) 
+PASS 착용 후 손이 빔 
+shot practice_mask_worn
+PASS 잡기 막힘: 손전등 (덮개 닫힘) (왼손) [released: sel=False ownerSel=- removed=False handDist=0.278 toast=연습 완료: 비상용품함 마스크: 앞뒤 마개 제거 → 착용]
+PASS 잡기: 비상조명등함 덮개 (오른손) 
+PASS 열림: 비상조명등함 덮개 value=90
+PASS 잡기: 손전등 (왼손) 
+PASS 손전등 켜짐 (든 손 Trigger) 
+PASS 잡기: 손전등 다른 손으로 옮기기 (오른손) 
+PASS 손 바꿔도 켜진 채 유지 
+PASS 잡기: 두 번째 손전등 (왼손) 
+PASS 여러 개 동시 켜짐 없음 
+PASS 연습 항목 모두 완료 → 시작 버튼 켜짐 
+shot practice_complete
+PASS 버튼 찾기/활성: 훈련 시작 
+PASS 씬 로드 Chapter01_Blackout 
+PASS 챕터1 진행 관리자 
+PASS 텔레포트 없음 
+PASS 시작 시 손전등 꺼짐 (켜진 조명 없음) 
+shot ch1_start
+PASS 잡기 막힘: 상부 비상핸들 덮개 (안내 전) (오른손) [released: sel=False ownerSel=- removed=False handDist=0.198 toast=먼저 객차 끝 인터폰으로 기관사에게 알리고 안내를 기다리세요.]
+PASS 기관사 안내 전엔 덮개 안 열림 
+PASS 잡기: 인터폰 호출 버튼 (오른손) 
+shot ch1_intercom
+PASS 기관사 응답 완료 
+PASS 잡기: 상부 비상핸들 덮개 (오른손) 
+PASS 열림: 상부 비상핸들 덮개 value=88
+PASS 잡기: 상부 비상핸들 레버/핸들 (오른손) 
+PASS 해제: 상부 비상핸들 value=75
+PASS 상부 핸들만으로 문 잠금 해제 
+PASS 잡기: 출입문 (오른손) 
+PASS 출입문 통과 가능 
+PASS 잡기 막힘: 스크린도어 문짝 (잠김) (오른손) [released: sel=False ownerSel=- removed=False handDist=1.674 toast=스크린도어는 열차 문과 따로 잠겨 있습니다. 문짝의 열차 쪽 비상 손잡이를 당기세요.]
+PASS 스크린도어: 손잡이 전엔 안 열림 
+PASS 잡기: 스크린도어 비상 손잡이 (오른손) 
+PASS 스크린도어 손잡이 당김 → 문짝 잠금 해제 
+PASS 잡기: 스크린도어 문짝 (오른손) 
+PASS 스크린도어 통과 가능 폭 width=0.86
+shot ch1_platform_dark
+PASS 잡기: 비상조명등함 덮개 (오른손) 
+PASS 열림: 비상조명등함 덮개 value=90
+PASS 잡기: 손전등 (왼손) 
+PASS 손전등 켜짐 
+shot ch1_flashlight
+PASS 계단 위 도착 → 챕터1 완료 Done
+PASS 결과 화면 표시 
+shot ch1_result
+PASS 버튼 찾기/활성: 챕터 2 시작 
+PASS 씬 로드 Chapter02_Fire 
+PASS 챕터2 진행 관리자 
+PASS 시작부터 열차문·스크린도어 열림 
+PASS 텔레포트 없음 
+shot ch2_start
+PASS 잡기: 소화기 본체 (오른손) 
+PASS 승강장 도착 
+PASS 잡기: 비상용품함 문 (왼손) 
+PASS 열림: 비상용품함 문 (옆으로 밀기) value=0.49
+PASS 잡기: 마스크 (오른손) 
+diag mask=(20.26, 1.42, -8.88) R=(20.39, 1.39, -8.88) L=(20.32, 1.61, -8.31) cap=(20.04, 1.29, -8.78) Rsel=EscapeMask_Training Lsel=
+PASS 잡기: 앞마개 (왼손) 
+diag2 L=(19.97, 1.36, -8.84) cap=(20.04, 1.29, -8.78) Lsel=FrontCap
+PASS 잡기: 뒷마개 (왼손) 
+PASS 마스크 착용 
+diag ext dropped=(19.90, 0.09, -8.15) kin=False active=True enabled=True
+PASS 잡기: 내려놓은 소화기 (오른손) 
+shot ch2_fire_view
+PASS 핀 전 Trigger: 분사 안 됨 
+PASS 잡기: 안전핀 (왼손) 
+PASS 안전핀 제거 
+PASS 물건 든 채 오른쪽 스틱: 시야 고정·물건만 회전 cam=0.0 obj=65.7
+PASS 핀 제거 후에도 본체는 같은 손이 계속 듦 
+PASS 노즐 안 잡으면 본체 손 Trigger로 분사 안 됨 
+PASS 잡기: 소화기 노즐 (반대 손) (왼손) 
+PASS 노즐 잡으면 사용 상태 + 본체는 오른손 
+PASS 빗나간 조준은 진압 안 됨 sprayed=0.00
+shot spray_Chapter02_Fire
+PASS 목표 조준 분사로 완료 t=4.0s
+PASS Trigger 놓으면 분사 정지 
+PASS 노즐 놓으면 사용 상태 해제 
+PASS 불 꺼짐 → 화염 빛 꺼짐 
+shot ch2_extinguished
+PASS 잡기: 비상조명등함 덮개 (오른손) 
+PASS 열림: 비상조명등함 덮개 value=90
+PASS 잡기: 손전등 (왼손) 
+PASS 계단 위 도착 → 최종 완료 Done
+PASS 타이머·독성 없음 (FireFlow에 시간 제한 값 없음) 
+shot ch2_result
+PASS 버튼 찾기/활성: 화재 챕터 다시 하기 
+PASS 씬 로드 Chapter02_Fire 
+PASS 다시 하기 후 화재 상태 초기화 
+PASS 씬 로드 Practice 
+PASS 연습으로 돌아가기 후 상태 초기화 
+PASS 씬 전환 후 XR Origin 1개 
+PASS 씬 전환 후 EduGuide 1개 
+
+== 결과: PASS 134 / FAIL 0 / 오류 로그 0

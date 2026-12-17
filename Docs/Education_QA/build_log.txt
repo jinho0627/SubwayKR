@@ -1,0 +1,56 @@
+mask prefab saved Assets/Project_Subway/Education/Prefabs/EscapeMask_Training.prefab
+== Practice
+base: removed 'VR Escape' (old flow, zones, door scripts)
+base: removed old XR Origin
+base: removed 7 teleport areas (텔레포트는 연습 씬 표식으로만)
+base: removed old scripts EmergencyDoorDevice×6, EmergencyLamp×3, PivotGrabInteractable×13, XRGrabInteractable×3
+train door: used Escape_Basic split leaves
+lamp: removed prefab light Beam (enabled=True)
+lamp: removed prefab light Beam (enabled=True)
+lamp: removed prefab light Beam (enabled=True)
+scenario props: removed old scripts ExtinguisherTool×1, IntercomCall×1, PropPart×52, XRGrabInteractable×1, XRSimpleInteractable×3
+scenario props: imported 5 groups, hid 5 original -Z parts
+supplies cabinet moved z 11.60 -> -8.65
+supplies cabinet: slide data from scenario 4
+mask in cabinet: scale 1.00, row 0.97~1.44
+missing scripts 0
+saved Assets/Project_Subway/Education/Scenes/Practice.unity
+== Chapter01_Blackout
+base: removed 'VR Escape' (old flow, zones, door scripts)
+base: removed old XR Origin
+base: removed 7 teleport areas (텔레포트는 연습 씬 표식으로만)
+base: removed old scripts EmergencyDoorDevice×6, EmergencyLamp×3, PivotGrabInteractable×13, XRGrabInteractable×3
+train door: used Escape_Basic split leaves
+lamp: removed prefab light Beam (enabled=True)
+lamp: removed prefab light Beam (enabled=True)
+lamp: removed prefab light Beam (enabled=True)
+scenario props: removed old scripts ExtinguisherTool×1, IntercomCall×1, PropPart×52, XRGrabInteractable×1, XRSimpleInteractable×3
+scenario props: imported 5 groups, hid 5 original -Z parts
+supplies cabinet moved z 11.60 -> -8.65
+supplies cabinet: slide data from scenario 4
+mask in cabinet: scale 1.00, row 0.97~1.44
+lights off 25, train minimal 2
+blackout: floor guide lights kept lit 8
+missing scripts 0
+saved Assets/Project_Subway/Education/Scenes/Chapter01_Blackout.unity
+== Chapter02_Fire
+base: removed 'VR Escape' (old flow, zones, door scripts)
+base: removed old XR Origin
+base: removed 7 teleport areas (텔레포트는 연습 씬 표식으로만)
+base: removed old scripts EmergencyDoorDevice×6, EmergencyLamp×3, PivotGrabInteractable×13, XRGrabInteractable×3
+train door: used Escape_Basic split leaves
+lamp: removed prefab light Beam (enabled=True)
+lamp: removed prefab light Beam (enabled=True)
+lamp: removed prefab light Beam (enabled=True)
+scenario props: removed old scripts ExtinguisherTool×1, IntercomCall×1, PropPart×52, XRGrabInteractable×1, XRSimpleInteractable×3
+scenario props: imported 6 groups, hid 5 original -Z parts
+supplies cabinet moved z 11.60 -> -8.65
+supplies cabinet: slide data from scenario 4
+mask in cabinet: scale 1.00, row 0.97~1.44
+lights off 25, train minimal 2
+fire: removed old FireHazard
+fire: removed old EmergencyLightMarker
+blackout: floor guide lights kept lit 8
+missing scripts 0
+saved Assets/Project_Subway/Education/Scenes/Chapter02_Fire.unity
+build scenes: Practice, Chapter01_Blackout, Chapter02_Fire, Escape_Basic, Scenario_01_Smoke, Scenario_02_SmallFire, Scenario_03_LargeFire_Tunnel
