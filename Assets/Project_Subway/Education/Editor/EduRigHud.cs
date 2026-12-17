@@ -150,9 +150,9 @@ namespace SubwayEdu.EditorTools
             var g = new GameObject("MaskVision");
             g.transform.SetParent(cam, false);
             var vision = g.AddComponent<EduMaskVision>();
-            // 마스크 시야: 위·아래만 조금 가림 (세로 시야의 위 약 6%, 아래 약 9%). 양옆은 그대로, 색 변화 없음.
+            // 마스크 시야: 위·아래만 가림 (세로 시야의 위 약 13%, 아래 약 17%, 합 약 30%). 양옆은 그대로, 색 변화 없음.
             // 기준: 헤드셋 세로 시야 약 96° → z 에서 화면 끝 높이 ≈ z × 1.11
-            const float z = .21f, top = .205f, bottom = -.19f, gasket = .012f;
+            const float z = .21f, top = .172f, bottom = -.154f, gasket = .012f;
             var hoodMat = EduSceneBuilder.UnlitLamp("MaskVision_Hood_Opaque", new Color(.16f, .16f, .17f));
             var gasketMat = EduSceneBuilder.UnlitLamp("MaskVision_Gasket_Opaque", new Color(.03f, .03f, .03f));
             var frame = new GameObject("Frame").transform; frame.SetParent(g.transform, false);
