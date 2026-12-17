@@ -1027,9 +1027,6 @@ namespace SubwayEdu.EditorTools
             var eg = new GameObject("ExitGuideLight (유도등)", typeof(Light)); eg.transform.SetParent(edu);
             eg.transform.position = new Vector3(20.45f, 2.75f, 2.54f);
             var el = eg.GetComponent<Light>(); el.type = LightType.Point; el.range = 3.2f; el.intensity = .8f; el.color = new Color(.3f, 1f, .45f); el.shadows = LightShadows.None;
-            var stairSign = new GameObject("StairExitSign (비상구등)").transform; stairSign.SetParent(edu, false);
-            stairSign.position = new Vector3(20.6f, 2.62f, 2.54f); stairSign.rotation = Quaternion.LookRotation(Vector3.left);
-            ExitSign(stairSign, "Edu_ExitSign_Door", Vector3.zero);
             // 계단 입구 오른쪽(승강장에서 볼 때) 천장 아래 벽: 사진 속 초록 비상구등, 화살표는 계단 쪽
             var sideSign = new GameObject("StairSideExitSign (비상구등)").transform; sideSign.SetParent(edu, false);
             sideSign.position = new Vector3(20.62f, 2.95f, .55f); sideSign.rotation = Quaternion.LookRotation(Vector3.left);
