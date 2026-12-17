@@ -1042,7 +1042,7 @@ namespace SubwayEdu.EditorTools
                 guides++;
             }
             // 4) 계단 유도·출구 표지는 항상 자체 발광 (연습 씬 포함)
-            foreach (var n in new[] { "Way Label", "Exit Label", "Overhead sign", "Concourse exit" })
+            foreach (var n in new[] { "Exit Label", "Concourse exit" }) // 계단 입구 위 "나가는 곳"(Way Label·Overhead sign)은 켜지 않음 (사용자 요청)
                 foreach (var t in All().Where(t => t.name == n).ToArray())
                 {
                     var r = t.GetComponent<Renderer>(); if (!r) continue;
