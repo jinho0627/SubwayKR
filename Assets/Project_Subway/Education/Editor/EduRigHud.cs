@@ -150,17 +150,17 @@ namespace SubwayEdu.EditorTools
             var g = new GameObject("MaskVision");
             g.transform.SetParent(cam, false);
             var vision = g.AddComponent<EduMaskVision>();
-            var frameMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.16f, .085f), new Vector2(.60f, .50f), .21f, .06f), "MaskVision_Frame");
-            var rimMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.153f, .078f), new Vector2(.167f, .092f), .209f, 0f), "MaskVision_Rim");
-            var hoodMat = EduMeshKit.Transparent("MaskVision_Hood", new Color(.07f, .07f, .08f, .985f), .5f, true); EduMeshKit.DoubleSided(hoodMat);
-            var rimMat = EduMeshKit.Transparent("MaskVision_Rim", new Color(.05f, .05f, .06f, .95f), .5f, true); EduMeshKit.DoubleSided(rimMat);
-            var tintMat = EduMeshKit.Transparent("MaskVision_VisorTint", new Color(1f, .96f, .62f, .035f), .5f, true); EduMeshKit.DoubleSided(tintMat);
-            var tintMesh = EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, 0, .207f), new Vector3(.32f, .17f, .0005f)), "MaskVision_VisorTint");
+            // 일반 시야보다 좁은 직사각형 창 + 안쪽에서 보이는 마스크 테두리 (색조 없음)
+            var frameMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.158f, .088f), new Vector2(.60f, .50f), .21f, .06f), "MaskVision_Frame");
+            var gasketMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.135f, .070f), new Vector2(.148f, .080f), .2095f, 0f), "MaskVision_Gasket");
+            var rimMesh = EduMeshKit.Save(EduMeshKit.Frame(new Vector2(.148f, .080f), new Vector2(.160f, .090f), .2092f, 0f), "MaskVision_Rim");
+            var hoodMat = EduSceneBuilder.UnlitLamp("MaskVision_Hood_Opaque", new Color(.09f, .085f, .08f)); // 완전히 가림
+            var gasketMat = EduSceneBuilder.UnlitLamp("MaskVision_Gasket_Opaque", new Color(.02f, .02f, .02f));
+            var rimMat = EduSceneBuilder.UnlitLamp("MaskVision_Rim_Opaque", new Color(.55f, .36f, .06f));
             var frame = new GameObject("Frame").transform; frame.SetParent(g.transform, false);
             EduMeshKit.Part(frame, "Hood", frameMesh, hoodMat);
-            EduMeshKit.Part(frame, "VisorRim", rimMesh, rimMat);
-            EduMeshKit.Part(frame, "VisorTint", tintMesh, tintMat); // 참고사진의 노란빛 창
-
+            EduMeshKit.Part(frame, "VisorRim", rimMesh, rimMat);      // 노란 후드 테두리가 창 둘레에 보임
+            EduMeshKit.Part(frame, "VisorGasket", gasketMesh, gasketMat); // 창 안쪽 검은 고무 패킹
             vision.frame = frame.gameObject;
             frame.gameObject.SetActive(false);
             return vision;

@@ -560,9 +560,10 @@ namespace SubwayEdu.EditorTools
             var cover = Constrained(hinge, EduConstrained.Mode.Rotate, Vector3.right, 0, 110, 70, false, hinge.Find("Cover/Enamel").GetComponent<Collider>());
             Info(cover, "하부 비상콕크 덮개 (좌석 아래)", "{hand} Grip으로 잡고 아래쪽을 몸 쪽으로 당겨 열기", "", .75f);
             var leverT = t.Find("LeverPivot");
-            var lever = Constrained(leverT, EduConstrained.Mode.Rotate, Vector3.forward, -90, 90, 75, true, leverT.Find("CockHandle").GetComponent<Collider>());
-            lever.useTwist = true; lever.completeEitherWay = true;
-            Info(lever, "하부 비상콕크 레버", "{hand} Grip으로 잡고 손목을 돌려 90° 돌리기", "", .75f);
+            // 수평 손잡이: 안쪽(벽과 나란한 위치)에서 몸 쪽으로 90° 당겨 돌린다 (세로축 회전)            
+            var lever = Constrained(leverT, EduConstrained.Mode.Rotate, Vector3.down, 0, 90, 75, true, leverT.Find("CockHandle").GetComponent<Collider>());
+            lever.useTwist = false; lever.completeEitherWay = false;
+            Info(lever, "하부 비상콕크 레버", "{hand} Grip으로 수평 손잡이를 잡고 몸 쪽으로 당겨 90° 돌리기", "", .75f);
             var dev = t.gameObject.AddComponent<EmergencyReleaseDevice>();
             dev.kind = EmergencyReleaseDevice.Kind.LowerCock; dev.deviceName = "하부 비상콕크";
             dev.cover = cover; dev.lever = lever; dev.door = door;
@@ -1026,7 +1027,9 @@ namespace SubwayEdu.EditorTools
             var eg = new GameObject("ExitGuideLight (유도등)", typeof(Light)); eg.transform.SetParent(edu);
             eg.transform.position = new Vector3(20.45f, 2.75f, 2.54f);
             var el = eg.GetComponent<Light>(); el.type = LightType.Point; el.range = 3.2f; el.intensity = .8f; el.color = new Color(.3f, 1f, .45f); el.shadows = LightShadows.None;
-            Label(edu, "비상구 ↑ 계단으로", new Vector3(20.62f, 2.45f, 2.54f), 90, .9f, 40, new Color(.0f, .55f, .2f, 1));
+            var stairSign = new GameObject("StairExitSign (비상구등)").transform; stairSign.SetParent(edu, false);
+            stairSign.position = new Vector3(20.6f, 2.62f, 2.54f); stairSign.rotation = Quaternion.LookRotation(Vector3.left);
+            ExitSign(stairSign, "Edu_ExitSign_Door", Vector3.zero);
             // 5) 화재대피용품함(마스크 보관함) 위 비상등: 어두워도 함이 보이게 (항상 켜짐)
             var cab = imported.Find("StationEmergencyProps/EmergencySuppliesCabinet");
             if (cab)
@@ -1039,15 +1042,27 @@ namespace SubwayEdu.EditorTools
                 float frontX = Vector3.Dot(b.center, outDir) + Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(outDir.x), 0, Mathf.Abs(outDir.z))));
                 lampRoot.position = new Vector3(0, b.max.y + .07f, 0) + new Vector3(b.center.x, 0, b.center.z) + outDir * (frontX - Vector3.Dot(b.center, outDir) - .06f);
                 lampRoot.rotation = Quaternion.LookRotation(outDir);
-                var housing = EduMeshKit.Lit("Edu_CabLamp_Housing", new Color(.9f, .9f, .88f), .4f);
-                EduMeshKit.Part(lampRoot, "Housing", EduMeshKit.Save(EduMeshKit.Box(Vector3.zero, new Vector3(.32f, .10f, .08f)), "Edu_CabLamp_Housing"), housing);
-                EduMeshKit.Part(lampRoot, "Lens", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, -.005f, .041f), new Vector3(.26f, .06f, .006f)), "Edu_CabLamp_Lens"), UnlitLamp("Edu_CabLamp_On", new Color(1f, .97f, .85f)));
-                Label(lampRoot, "비상용품 · 방독마스크", new Vector3(0, .1f, .04f), 180, .5f, 26, new Color(.75f, .05f, .05f, 1));
+                ExitSign(lampRoot, "Edu_ExitSign_Left", new Vector3(0, .2f, -.02f)); // 사진 속 초록 비상구등 (화살표는 계단 쪽)
                 var ll = new GameObject("CabLampLight", typeof(Light)); ll.transform.SetParent(lampRoot, false);
                 ll.transform.localPosition = new Vector3(0, .05f, .55f); ll.transform.localRotation = Quaternion.Euler(38, 180, 0); // 함 앞쪽 위에서 함 정면을 비춤
                 var l = ll.GetComponent<Light>(); l.type = LightType.Spot; l.spotAngle = 95; l.range = 3.2f; l.intensity = 3.5f; l.color = new Color(1f, .95f, .85f); l.shadows = LightShadows.None;
             }
             Log($"station dressing: removed {removed}, station signs {signs}, floor guides {guides}, cabinet lamp {(cab ? 1 : 0)}");
+        }
+
+        // 천장/벽 부착 비상구등: 흰 몸체 + 초록 발광 아크릴 판 (사진 텍스처, 항상 켜짐). 판 앞면은 부모의 +Z 쪽
+        static void ExitSign(Transform parent, string tex, Vector3 at)
+        {
+            var root = new GameObject("ExitSign").transform; root.SetParent(parent, false); root.localPosition = at;
+            var body = EduMeshKit.Lit("Edu_ExitSign_Body", new Color(.93f, .93f, .91f), .45f);
+            EduMeshKit.Part(root, "Housing", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, .17f, -.01f), new Vector3(.44f, .07f, .07f)), "Edu_ExitSign_Housing"), body);
+            var face = UnlitLamp("Edu_ExitSign_" + tex, Color.white);
+            face.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Project_Subway/Education/Textures/" + tex + ".png"));
+            EduMeshKit.Part(root, "Panel", EduMeshKit.Save(EduMeshKit.Box(new Vector3(0, -.015f, 0), new Vector3(.40f, .30f, .012f)), "Edu_ExitSign_PanelEdge"), UnlitLamp("Edu_ExitSign_Edge", new Color(.55f, 1f, .8f)));
+            var q = FloorQuad(.39f, .29f, 0); var v = q.vertices; for (int i = 0; i < v.Length; i++) v[i] = new Vector3(-v[i].x, v[i].z - .015f, .0065f); q.vertices = v; q.triangles = new[] { 0, 2, 1, 0, 3, 2 }; q.RecalculateNormals(); q.RecalculateBounds();
+            EduMeshKit.Part(root, "Face", EduMeshKit.Save(q, "Edu_ExitSign_Face"), face);
+            var g = new GameObject("ExitSignGlow", typeof(Light)); g.transform.SetParent(root, false); g.transform.localPosition = new Vector3(0, 0, .25f);
+            var l = g.GetComponent<Light>(); l.type = LightType.Point; l.range = 1.6f; l.intensity = .5f; l.color = new Color(.3f, 1f, .6f); l.shadows = LightShadows.None;
         }
 
         static Mesh FloorQuad(float w, float l, float y)
@@ -1059,7 +1074,7 @@ namespace SubwayEdu.EditorTools
             m.RecalculateNormals(); m.RecalculateBounds();
             return m;
         }
-        static Material UnlitLamp(string name, Color c)
+        internal static Material UnlitLamp(string name, Color c)
         {
             string path = EduMeshKit.MatDir + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);

@@ -185,5 +185,42 @@ namespace SubwayEdu.EditorTools
                 if (t.name.Contains(n)) { var path = t.name; for (var p = t.parent; p; p = p.parent) path = p.name + "/" + path; var r = t.GetComponent<UnityEngine.Renderer>(); sb.AppendLine(path + " pos=" + t.position.ToString("F3") + (r ? " bmin=" + r.bounds.min.ToString("F3") + " bmax=" + r.bounds.max.ToString("F3") : "") + " active=" + t.gameObject.activeInHierarchy + (r ? " mat=" + string.Join(",", System.Linq.Enumerable.Select(r.sharedMaterials, m => m ? m.name : "null")) : "")); }
             System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", sb.ToString());
             return "ok";
+        }    public static string DumpUnder()
+        {
+            // arg: name|x,y,z  -> nearest object with that name; dumps children with local pos/rot and bounds
+            var a = System.IO.File.ReadAllText("Temp/ClaudeBridge/arg.txt").Trim().Split('|');
+            var p = a[1].Split(','); var at = new UnityEngine.Vector3(float.Parse(p[0]), float.Parse(p[1]), float.Parse(p[2]));
+            UnityEngine.Transform best = null; float bd = 1e9f;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<UnityEngine.Transform>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+                if (t.name == a[0]) { var d = (t.position - at).sqrMagnitude; if (d < bd) { bd = d; best = t; } }
+            var sb = new System.Text.StringBuilder();
+            foreach (var t in best.GetComponentsInChildren<UnityEngine.Transform>(true))
+            {
+                var r = t.GetComponent<UnityEngine.Renderer>(); var col = t.GetComponent<UnityEngine.Collider>();
+                sb.AppendLine($"{new string(' ', Depth(t, best) * 2)}{t.name} lp={t.localPosition.ToString("F3")} le={t.localEulerAngles.ToString("F0")} wpos={t.position.ToString("F3")} fwd={t.forward.ToString("F2")} up={t.up.ToString("F2")}" + (r ? $" b={r.bounds.min.ToString("F3")}..{r.bounds.max.ToString("F3")}" : "") + (col ? " col" : ""));
+            }
+            System.IO.File.WriteAllText("Temp/ClaudeBridge/rigdiag.txt", sb.ToString());
+            return "ok";
+        }
+        static int Depth(UnityEngine.Transform t, UnityEngine.Transform root) { int d = 0; for (var x = t; x && x != root; x = x.parent) d++; return d; }    // arg: name|x,y,z|ex,ey,ez  -> nearest named object's localEulerAngles (scene not saved)
+        public static string PoseNamed()
+        {
+            var a = System.IO.File.ReadAllText("Temp/ClaudeBridge/arg.txt").Trim().Split('|');
+            var p = a[1].Split(','); var at = new UnityEngine.Vector3(float.Parse(p[0]), float.Parse(p[1]), float.Parse(p[2]));
+            var e = a[2].Split(',');
+            UnityEngine.Transform best = null; float bd = 1e9f;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<UnityEngine.Transform>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+                if (t.name == a[0]) { var d = (t.position - at).sqrMagnitude; if (d < bd) { bd = d; best = t; } }
+            best.localEulerAngles = new UnityEngine.Vector3(float.Parse(e[0]), float.Parse(e[1]), float.Parse(e[2]));
+            return "posed " + best.name;
+        }
+        // arg: on|off -> mask vision frame; reports main camera pose
+        public static string MaskOn()
+        {
+            var on = System.IO.File.ReadAllText("Temp/ClaudeBridge/arg.txt").Trim() == "on";
+            var v = UnityEngine.Object.FindFirstObjectByType<SubwayEdu.EduMaskVision>(UnityEngine.FindObjectsInactive.Include);
+            v.frame.SetActive(on);
+            var cam = UnityEngine.Camera.main.transform;
+            return "mask " + on + " cam " + cam.position.ToString("F2") + " " + cam.eulerAngles.ToString("F0");
         }}
 }
